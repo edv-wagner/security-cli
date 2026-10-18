@@ -1,0 +1,164 @@
+{% macro card(f) %}
+
+### [{{ f.effective_severity | upper }}] {{ f.title }}{{ "  · **" ~ L.new_badge ~ "**" if f.fingerprint in new_fps }}{{ "  · (" ~ f.severity ~ " → " ~ f.effective_severity ~ ")" if f.effective_severity != f.severity }}
+
+- **{{ L.location }}:** `{{ f | loc }}`
+- **{{ L.source }}:** {% for s in f.sources %}{{ s.tool }} `{{ s.rule_id }}`{{ ", " if not loop.last }}{% endfor %}{% if f.cwe %} · {{ f.cwe | join(", ") }}{% endif %}{% if f.vuln_ids %} · {{ f.vuln_ids | join(", ") }}{% endif %}{% if f.cvss %} · CVSS {{ f.cvss.score }}{% endif %}
+
+- **{{ L.category }}:** {{ f.category }}{% if f.tags %} · Tags: {{ f.tags | join(", ") }}{% endif %}
+
+{% if f.triage %}
+- **{{ L.verdict }}:** {{ verdict_label[f.triage.result.verdict] }} ({{ L.confidence }}: {{ f.triage.result.confidence }}) · {{ L.adj_sev }}: {{ f.triage.result.adjusted_severity }}{% if f.triage.source == "fallback" %} · *(no automatic assessment)*{% endif %}
+
+{% if f.triage.source != "fallback" %}
+- **{{ L.risk }}:** {{ f.triage.result.risk.impact | trim }} ({{ f.triage.result.risk.attack_surface }}{{ ", auth" if f.triage.result.risk.auth_required }}; {{ L.reachability }}: {{ f.triage.result.reachability }})
+- **{{ L.root_cause }}:** {{ f.triage.result.root_cause | trim }}
+- **{{ L.adj_sev }}:** {{ f.triage.result.severity_rationale | trim }}
+{% endif %}
+{% if f.triage.result.injection_suspected %}
+- ⚠️ Prompt-Injection suspected in scanner data (see reviewer notes)
+{% endif %}
+{% if f.triage.result.reviewer_notes %}
+- Notes: {{ f.triage.result.reviewer_notes | trim }}
+{% endif %}
+{% endif %}
+{% if f.override %}
+- **{{ L.override }}:** {{ f.override.severity or "" }} {{ f.override.verdict or "" }} — {{ f.override.reason }}
+{% endif %}
+
+{% if f.description %}
+{{ f.description | trim }}
+
+{% endif %}
+{% if f.evidence %}
+{{ L.evidence }}:
+```
+{{ f.evidence | trim | fence }}
+```
+{% endif %}
+{% if f.triage and f.triage.source != "fallback" and f.triage.result.fix.summary %}
+**{{ L.fix }}:** {{ f.triage.result.fix.summary | trim }}
+{% for s in f.triage.result.fix.steps %}
+{{ loop.index }}. {{ s }}
+{% endfor %}
+{% if f.triage.result.fix.patch_suggestion %}
+
+```
+{{ f.triage.result.fix.patch_suggestion | trim | fence }}
+```
+{% endif %}
+
+{% elif f.remediation %}
+**{{ L.fix }}:** {{ f.remediation | trim }}
+
+{% endif %}
+{% if f.references %}
+{{ L.references }}: {% for r in f.references[:4] %}<{{ r }}>{{ " · " if not loop.last }}{% endfor %}
+
+{% endif %}
+<sub>Fingerprint: `{{ f.fingerprint }}`{% if f.occurrences > 1 %} · {{ f.occurrences }} {{ L.occurrences }}{% endif %}</sub>
+{% endmacro %}
+# {{ L.title }}: {{ meta.app }}
+
+| | |
+|---|---|
+| {{ L.run }} | `{{ meta.run_id }}` · {{ meta.generated }} |
+| {{ L.profile_env }} | {{ meta.profile }} / {{ meta.environment }} (Exposure: {{ meta.exposure }}) |
+{% if meta.git %}
+| {{ L.code_state }} | {{ meta.git.branch | default("?") }} @ {{ meta.git.commit | default("?") }} |
+{% endif %}
+| {{ L.tools }} | {% for n, v in meta.tool_versions.items() %}{{ n }} {{ v }}{{ ", " if not loop.last }}{% endfor %} |
+
+## {{ L.exec }}
+
+{{ exec_summary }}
+
+## {{ L.summary }}
+
+{% if counts.total_open == 0 %}
+{{ L.no_findings }}
+{% else %}
+**{{ counts.total_open }} {{ L.open_findings }}**: {{ counts.critical }} {{ L.critical }} · {{ counts.high }} {{ L.high }} · {{ counts.medium }} {{ L.medium }} · {{ counts.low }} {{ L.low }} · {{ counts.info }} {{ L.info }}
+{% endif %}
+{% if diff.previous_run %}
+
+{{ L.since_last }} (`{{ diff.previous_run }}`): **{{ diff.new }} {{ L.new }}**, **{{ diff.fixed }} {{ L.fixed }}**, {{ diff.unchanged }} {{ L.unchanged }}.
+{% else %}
+
+{{ L.first_run }}
+{% endif %}
+{% if counts.suppressed %}
+
+{{ counts.suppressed }} {{ L.suppressed_n }}.
+{% endif %}
+{% if matrix %}
+
+| {{ L.category }} | {{ L.critical }} | {{ L.high }} | {{ L.medium }} | {{ L.low }} | {{ L.info }} |
+|---|---:|---:|---:|---:|---:|
+{% for cat, row in matrix.items() %}
+| {{ cat }} | {{ row.critical }} | {{ row.high }} | {{ row.medium }} | {{ row.low }} | {{ row.info }} |
+{% endfor %}
+{% endif %}
+{% for w in warnings %}
+
+> ⚠️ {{ w }}
+{% endfor %}
+
+## {{ L.coverage }}
+
+{% if gaps %}
+> ⚠️ **{{ L.gaps }}:** {{ gaps | join(", ") }} {{ L.gaps_note }}
+
+{% endif %}
+| {{ L.scanner }} | {{ L.status }} | {{ L.details }} | {{ L.duration }} |
+|---|---|---|---:|
+{% for c in coverage %}
+| {{ c.name }}{{ " " ~ c.version if c.version }} | {{ "✅ ok" if c.status == "ok" else "❌ " ~ c.status }} | {{ c.detail | replace("|", "/") | replace("\n", " ") }} | {{ c.duration_s }}s |
+{% endfor %}
+
+## {{ L.findings }}
+{% for f in findings %}
+{{ card(f) }}
+{% endfor %}
+{% if likely_fp %}
+
+## {{ L.likely_fp }}
+
+{{ L.likely_fp_note }}
+{% for f in likely_fp %}
+{{ card(f) }}
+{% endfor %}
+{% endif %}
+{% if suppressed %}
+
+## {{ L.suppressed }}
+
+| Fingerprint | {{ L.title_col }} | {{ L.reason }} | {{ L.expires }} |
+|---|---|---|---|
+{% for f in suppressed %}
+| `{{ f.fingerprint }}` | {{ f.title }} | {{ f.suppression.reason }} | {{ f.suppression.expires }} |
+{% endfor %}
+{% endif %}
+{% if diff.fixed_items %}
+
+## {{ L.fixed_since }}
+{% for f in diff.fixed_items %}
+- [{{ f.severity | upper }}] {{ f.title }} (`{{ f | loc }}`)
+{% endfor %}
+{% endif %}
+
+## {{ L.appendix }}
+
+- {{ L.allowed_scope }}: {{ scope.allow | join(", ") }}
+- {{ L.authorization }}: {{ scope.authorization }} ({{ L.valid_until }} {{ scope.valid_until }})
+{% if proxy %}
+- {{ L.proxy }}: {{ L.proxy_stats.format(a=proxy.allowed, b=proxy.blocked) }}{% if proxy.blocked_hosts %} ({{ proxy.blocked_hosts.keys() | list | join(", ") }}){% endif %}
+
+{% endif %}
+{% if auth %}
+- {{ L.auth }}: {{ auth.method }} — {{ "ok" if auth.ok else "FAILED" }} ({{ auth.detail }})
+{% endif %}
+{% if triage.ran %}
+- {{ L.triage_section }}: {{ L.triage_line.format(n=triage.n, c=triage.cached, f=triage.fallback, m=triage.model, cost=triage.cost) }}. {{ L.triage_note }}
+{% endif %}
+- {{ L.limits }}

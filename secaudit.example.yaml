@@ -1,0 +1,35 @@
+version: 1
+workspace: ./.secaudit
+targets_dir: ./targets
+
+report:
+  language: de
+  formats: [md, html, json, sarif]
+
+fail_on: high
+gate_uses: raw
+
+# The ONLY place scope is defined. Target files cannot extend it.
+scope:
+  allow:
+    - host: localhost
+    - host: 127.0.0.1
+    # - host: "*.staging.example.com"
+    #   ports: [443]
+  deny: []
+  dns_check_resolved_ips: true
+  egress_proxy: true
+
+tools:
+  prefer: native
+  # semgrep:
+  #   configs: [p/default, p/php, p/javascript, ./rules/semgrep]   # local rule dirs are relative to this file
+  # Pin docker images by digest once you have chosen versions:
+  # images:
+  #   zap: ghcr.io/zaproxy/zaproxy:stable@sha256:<digest>
+  #   testssl: drwetter/testssl.sh:3.2@sha256:<digest>
+
+triage:
+  model: claude-opus-5-5
+  effort: medium
+  max_cost_usd: 5.0

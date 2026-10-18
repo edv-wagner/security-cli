@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.egg-info/
+.secaudit/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+secaudit.yaml
+.env
+lab/certs/*
+!lab/certs/.gitkeep
+.secaudit-eval/

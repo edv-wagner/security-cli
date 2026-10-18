@@ -1,0 +1,27 @@
+id: frischedoku
+name: "local_frische_doku"
+environment: local              # local | staging | production
+exposure: local                 # internet | internal | local
+data_classes: []
+authorization:
+  statement: "Eigene Anwendung"
+  valid_until: 2027-03-31
+allow_active: true
+
+repo:
+  path: ~/Applications/Github/frische-doku
+  history: true
+
+# images: [example-php:latest]
+
+web:
+  base_url: http://localhost:5173
+  spa: false
+  rate_limit_rps: 10
+  auth:
+    type: form_login
+    login_url: /sign-in
+    username: ${APP_TEST_USER}
+    password: ${APP_TEST_PASS}
+
+context_notes: ""

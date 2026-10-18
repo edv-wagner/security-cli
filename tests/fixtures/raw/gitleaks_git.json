@@ -1,0 +1,22 @@
+[
+ {
+  "RuleID": "stripe-access-token",
+  "Description": "Found a Stripe Access Token, posing a risk to payment processing services and sensitive financial data.",
+  "StartLine": 2,
+  "EndLine": 2,
+  "StartColumn": 16,
+  "EndColumn": 47,
+  "Match": "sk_live_4eC39HqLyjWDarjtT1zdp7dc",
+  "Secret": "sk_live_4eC39HqLyjWDarjtT1zdp7dc",
+  "File": ".env.example",
+  "SymlinkFile": "",
+  "Commit": "4c60a277b2557a77f55567122f848cd86a1fc468",
+  "Entropy": 4.75,
+  "Author": "t",
+  "Email": "a@b",
+  "Date": "2026-10-08T13:29:38Z",
+  "Message": "init",
+  "Tags": [],
+  "Fingerprint": "4c60a277b2557a77f55567122f848cd86a1fc468:.env.example:stripe-access-token:2"
+ }
+]

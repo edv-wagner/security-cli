@@ -1,0 +1,29 @@
+suppressions:
+  - rule_id: python.lang.compatibility.python37.python37-compatibility-importlib2
+    path_glob: "src/*"
+    reason: "Project requires Python >= 3.12; importlib.resources is available"
+    expires: 2027-06-01
+  - rule_id: python.lang.security.audit.insecure-file-permissions.insecure-file-permissions
+    path_glob: "src/*"
+    reason: "chmod 0o700/0o600 on the private workspace: owner-only, intended"
+    expires: 2027-06-01
+  - rule_id: python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2
+    path_glob: "src/*"
+    reason: "Jinja2 renders Markdown/HTML reports offline; HTML uses autoescape, Markdown evidence is fenced (md_fence)"
+    expires: 2027-06-01
+  - rule_id: python.jinja2.security.audit.autoescape-disabled-false.incorrect-autoescape-disabled
+    path_glob: "src/*"
+    reason: "Markdown output; the HTML template renders with autoescape enabled"
+    expires: 2027-06-01
+  - rule_id: stripe-access-token
+    path_glob: "tests/*"
+    reason: "Synthetic key-shaped test value (Stripe's public docs example) used to prove secrets are redacted"
+    expires: 2027-06-01
+  - rule_id: aws-access-token
+    path_glob: "tests/*"
+    reason: "Synthetic AWS-key-shaped test value used to test masking"
+    expires: 2027-06-01
+  - rule_id: generic-api-key
+    path_glob: "tests/*"
+    reason: "Synthetic token strings of the fake login server in the auth-manager tests"
+    expires: 2027-06-01

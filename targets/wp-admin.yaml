@@ -1,0 +1,27 @@
+id: wp-admin
+name: "wordpress-lokal"
+environment: local              # local | staging | production
+exposure: internal              # internet | internal | local
+data_classes: []
+authorization:
+  statement: "Eigene Anwendung"
+  valid_until: 2027-03-31
+allow_active: true
+
+# Kein Quellcode-Repo: nur DAST. (Optional: repo: {path: ~/pfad/zum/wordpress, history: true})
+
+web:
+  base_url: http://192.168.178.89:8082     # nur Origin, der Login-Pfad steht unter auth.login_url
+  spa: false                               # klassisches serverseitiges PHP, keine SPA
+  rate_limit_rps: 5
+  auth:
+    type: form_login                       # WordPress: Formular-POST, kein JSON
+    login_url: /wp-login.php
+    username_field: log                    # WordPress-Feldnamen
+    password_field: pwd
+    verify_path: /wp-admin/                # 200 nur mit Session, sonst Redirect auf wp-login.php
+    logged_in_indicator: wpadminbar        # Admin-Leiste, sprachunabhängig
+    username: ${WP_ADMIN_USER}
+    password: ${WP_ADMIN_PASS}
+
+context_notes: "WordPress, Login unter /wp-login.php."

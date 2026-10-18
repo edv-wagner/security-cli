@@ -1,0 +1,74 @@
+{% macro card(f) %}
+<div class="card sev-{{ f.effective_severity }}">
+<h3><span class="badge b-{{ f.effective_severity }}">{{ f.effective_severity }}</span> {{ f.title }}
+{% if f.fingerprint in new_fps %}<span class="badge b-new">{{ L.new_badge }}</span>{% endif %}
+{% if f.triage %}<span class="badge b-llm">{{ verdict_label[f.triage.result.verdict] }}</span>{% endif %}
+{% if f.effective_severity != f.severity %}<span class="muted">({{ f.severity }} → {{ f.effective_severity }})</span>{% endif %}</h3>
+<ul class="meta">
+<li><b>{{ L.location }}:</b> <code>{{ f | loc }}</code></li>
+<li><b>{{ L.source }}:</b> {% for s in f.sources %}{{ s.tool }} <code>{{ s.rule_id }}</code>{{ ", " if not loop.last }}{% endfor %}{% if f.cwe %} · {{ f.cwe | join(", ") }}{% endif %}{% if f.vuln_ids %} · {{ f.vuln_ids | join(", ") }}{% endif %}{% if f.cvss %} · CVSS {{ f.cvss.score }}{% endif %}</li>
+<li><b>{{ L.category }}:</b> {{ f.category }}{% if f.tags %} · {{ f.tags | join(", ") }}{% endif %}</li>
+{% if f.triage and f.triage.source != "fallback" %}
+<li><b>{{ L.verdict }}:</b> {{ verdict_label[f.triage.result.verdict] }} ({{ L.confidence }}: {{ f.triage.result.confidence }}); {{ L.adj_sev }}: {{ f.triage.result.adjusted_severity }}</li>
+<li><b>{{ L.risk }}:</b> {{ f.triage.result.risk.impact }} ({{ f.triage.result.risk.attack_surface }}; {{ L.reachability }}: {{ f.triage.result.reachability }})</li>
+<li><b>{{ L.root_cause }}:</b> {{ f.triage.result.root_cause }}</li>
+<li>{{ f.triage.result.severity_rationale }}</li>
+{% endif %}
+{% if f.triage and f.triage.result.injection_suspected %}<li>⚠️ Prompt-Injection suspected in scanner data</li>{% endif %}
+{% if f.override %}<li><b>{{ L.override }}:</b> {{ f.override.severity or "" }} {{ f.override.verdict or "" }} — {{ f.override.reason }}</li>{% endif %}
+</ul>
+{% if f.description %}<p>{{ f.description }}</p>{% endif %}
+{% if f.evidence %}<p class="muted">{{ L.evidence }}:</p><pre>{{ f.evidence }}</pre>{% endif %}
+{% if f.triage and f.triage.source != "fallback" and f.triage.result.fix.summary %}
+<p><b>{{ L.fix }}:</b> {{ f.triage.result.fix.summary }}</p>
+<ol>{% for s in f.triage.result.fix.steps %}<li>{{ s }}</li>{% endfor %}</ol>
+{% if f.triage.result.fix.patch_suggestion %}<pre>{{ f.triage.result.fix.patch_suggestion }}</pre>{% endif %}
+{% elif f.remediation %}<p><b>{{ L.fix }}:</b> {{ f.remediation }}</p>{% endif %}
+{% if f.references %}<p class="muted">{{ L.references }}: {% for r in f.references[:4] %}{{ r }}{{ " · " if not loop.last }}{% endfor %}</p>{% endif %}
+<p class="muted"><small>Fingerprint: <code>{{ f.fingerprint }}</code>{% if f.occurrences > 1 %} · {{ f.occurrences }} {{ L.occurrences }}{% endif %}</small></p>
+</div>
+{% endmacro %}
+<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ L.title }}: {{ meta.app }}</title><style>{{ css | safe }}</style></head><body>
+<h1>{{ L.title }}: {{ meta.app }}</h1>
+<table>
+<tr><th>{{ L.run }}</th><td><code>{{ meta.run_id }}</code> · {{ meta.generated }}</td></tr>
+<tr><th>{{ L.profile_env }}</th><td>{{ meta.profile }} / {{ meta.environment }} (Exposure: {{ meta.exposure }})</td></tr>
+{% if meta.git %}<tr><th>{{ L.code_state }}</th><td>{{ meta.git.branch | default("?") }} @ {{ meta.git.commit | default("?") }}</td></tr>{% endif %}
+<tr><th>{{ L.tools }}</th><td>{% for n, v in meta.tool_versions.items() %}{{ n }} {{ v }}{{ ", " if not loop.last }}{% endfor %}</td></tr>
+</table>
+<h2>{{ L.exec }}</h2><div class="summary">{{ exec_summary }}</div>
+<h2>{{ L.summary }}</h2>
+{% if counts.total_open == 0 %}<p>{{ L.no_findings }}</p>{% else %}
+<p><b>{{ counts.total_open }} {{ L.open_findings }}</b>:
+<span class="badge b-critical">{{ counts.critical }} {{ L.critical }}</span>
+<span class="badge b-high">{{ counts.high }} {{ L.high }}</span>
+<span class="badge b-medium">{{ counts.medium }} {{ L.medium }}</span>
+<span class="badge b-low">{{ counts.low }} {{ L.low }}</span>
+<span class="badge b-info">{{ counts.info }} {{ L.info }}</span></p>{% endif %}
+{% if diff.previous_run %}<p>{{ L.since_last }} (<code>{{ diff.previous_run }}</code>): <b>{{ diff.new }} {{ L.new }}</b>, <b>{{ diff.fixed }} {{ L.fixed }}</b>, {{ diff.unchanged }} {{ L.unchanged }}.</p>
+{% else %}<p class="muted">{{ L.first_run }}</p>{% endif %}
+{% if matrix %}<table><tr><th>{{ L.category }}</th><th>{{ L.critical }}</th><th>{{ L.high }}</th><th>{{ L.medium }}</th><th>{{ L.low }}</th><th>{{ L.info }}</th></tr>
+{% for cat, row in matrix.items() %}<tr><td>{{ cat }}</td><td class="n">{{ row.critical }}</td><td class="n">{{ row.high }}</td><td class="n">{{ row.medium }}</td><td class="n">{{ row.low }}</td><td class="n">{{ row.info }}</td></tr>{% endfor %}</table>{% endif %}
+{% for w in warnings %}<div class="warn">⚠️ {{ w }}</div>{% endfor %}
+<h2>{{ L.coverage }}</h2>
+{% if gaps %}<div class="warn"><b>{{ L.gaps }}:</b> {{ gaps | join(", ") }} {{ L.gaps_note | replace("**", "") }}</div>{% endif %}
+<table><tr><th>{{ L.scanner }}</th><th>{{ L.status }}</th><th>{{ L.details }}</th><th>{{ L.duration }}</th></tr>
+{% for c in coverage %}<tr><td>{{ c.name }}{{ " " ~ c.version if c.version }}</td><td>{{ "✅ ok" if c.status == "ok" else "❌ " ~ c.status }}</td><td>{{ c.detail }}</td><td class="n">{{ c.duration_s }}s</td></tr>{% endfor %}</table>
+<h2>{{ L.findings }}</h2>
+{% for f in findings %}{{ card(f) }}{% endfor %}
+{% if likely_fp %}<h2>{{ L.likely_fp }}</h2><p class="muted">{{ L.likely_fp_note | replace("`", "") }}</p>{% for f in likely_fp %}{{ card(f) }}{% endfor %}{% endif %}
+{% if suppressed %}<h2>{{ L.suppressed }}</h2><table><tr><th>Fingerprint</th><th>{{ L.title_col }}</th><th>{{ L.reason }}</th><th>{{ L.expires }}</th></tr>
+{% for f in suppressed %}<tr><td><code>{{ f.fingerprint }}</code></td><td>{{ f.title }}</td><td>{{ f.suppression.reason }}</td><td>{{ f.suppression.expires }}</td></tr>{% endfor %}</table>{% endif %}
+{% if diff.fixed_items %}<h2>{{ L.fixed_since }}</h2><ul>{% for f in diff.fixed_items %}<li>[{{ f.severity | upper }}] {{ f.title }} (<code>{{ f | loc }}</code>)</li>{% endfor %}</ul>{% endif %}
+<h2>{{ L.appendix }}</h2>
+<ul>
+<li>{{ L.allowed_scope }}: {{ scope.allow | join(", ") }}</li>
+<li>{{ L.authorization }}: {{ scope.authorization }} ({{ L.valid_until }} {{ scope.valid_until }})</li>
+{% if proxy %}<li>{{ L.proxy }}: {{ L.proxy_stats.format(a=proxy.allowed, b=proxy.blocked) }}</li>{% endif %}
+{% if auth %}<li>{{ L.auth }}: {{ auth.method }} — {{ "ok" if auth.ok else "FAILED" }} ({{ auth.detail }})</li>{% endif %}
+{% if triage.ran %}<li>{{ L.triage_section }}: {{ L.triage_line.format(n=triage.n, c=triage.cached, f=triage.fallback, m=triage.model, cost=triage.cost) }}. {{ L.triage_note }}</li>{% endif %}
+<li>{{ L.limits | replace("`", "") }}</li>
+</ul>
+</body></html>

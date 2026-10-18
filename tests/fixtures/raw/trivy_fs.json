@@ -1,0 +1,1049 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.75.0"
+  },
+  "ReportID": "01a11bb4-9509-7445-b997-d97f2b8de910",
+  "CreatedAt": "2026-10-08T15:29:41.897281+02:00",
+  "ArtifactID": "sha256:6e6770fa50fd850e4cada2ace4ce5fac93a5f6ab7c5acacd10b97b5f879998ba",
+  "ArtifactName": ".",
+  "ArtifactType": "repository",
+  "Metadata": {
+    "Branch": "main",
+    "Commit": "4c60a277b2557a77f55567122f848cd86a1fc468",
+    "CommitMsg": "init",
+    "Author": "t \u003ca@b\u003e",
+    "Committer": "t \u003ca@b\u003e"
+  },
+  "Results": [
+    {
+      "Target": "composer.lock",
+      "Class": "lang-pkgs",
+      "Type": "composer",
+      "Packages": [
+        {
+          "ID": "symfony/http-kernel@v5.4.20",
+          "Name": "symfony/http-kernel",
+          "Identifier": {
+            "PURL": "pkg:composer/symfony/http-kernel@v5.4.20",
+            "UID": "c9e8cdc36cfcb561"
+          },
+          "Version": "v5.4.20",
+          "Locations": [
+            {
+              "StartLine": 1,
+              "EndLine": 1
+            }
+          ],
+          "AnalyzedBy": "composer"
+        },
+        {
+          "ID": "twig/twig@v3.4.0",
+          "Name": "twig/twig",
+          "Identifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "Version": "v3.4.0",
+          "Locations": [
+            {
+              "StartLine": 1,
+              "EndLine": 1
+            }
+          ],
+          "AnalyzedBy": "composer"
+        }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-46633",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.26.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46633",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:a36a06642fada43e0193d2ba965926129860ef8c5f732919fbb7d8a7754855e8",
+          "Title": "Twig is a template language for PHP. Prior to 3.26.0, Compiler::string ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.26.0, Compiler::string() does not escape single quotes when a template name from a {% use %} tag is placed inside a PHP single-quoted string literal, allowing a crafted template name to terminate the string and inject arbitrary PHP expressions into the compiled cache file. This issue is fixed in version 3.26.0.",
+          "Severity": "CRITICAL",
+          "CweIDs": [
+            "CWE-94"
+          ],
+          "VendorSeverity": {
+            "ghsa": 4,
+            "nvd": 4
+          },
+          "CVSS": {
+            "ghsa": {
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+              "V40Score": 9.3
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 9.8
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-46633.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/679447fa29083043665482ccf7d64372472621b8",
+            "https://github.com/twigphp/Twig/commit/e9ff55f6910832428e48a35b2e0748189ad49ae3",
+            "https://github.com/twigphp/Twig/releases/tag/v3.26.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-7p85-w9px-jpjp",
+            "https://symfony.com/cve-2026-46633"
+          ],
+          "PublishedDate": "2026-07-14T22:16:55.997Z",
+          "LastModifiedDate": "2026-07-16T05:16:19.8Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-48805",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.27.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-48805",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:1d16bf60caf65d3df10e91c231ae7cdb860d76de16f43c109b25fd1582500546",
+          "Title": "Twig is a template language for PHP. Prior to 3.27.0, deprecated inter ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.27.0, deprecated internal wrappers in src/Resources/core.php do not forward the current sandbox state to CoreExtension::checkArrow(), arraySome(), and arrayEvery(), allowing legacy calls such as twig_array_some(), twig_array_every(), and twig_check_arrow_in_sandbox() to bypass sandbox callable restrictions. This issue is fixed in version 3.27.0.",
+          "Severity": "CRITICAL",
+          "CweIDs": [
+            "CWE-693"
+          ],
+          "VendorSeverity": {
+            "ghsa": 1,
+            "nvd": 4
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+              "V3Score": 9.1
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-48805.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/e235cae3a1d1e23edc24df4d675f18108c6b167b",
+            "https://github.com/twigphp/Twig/releases/tag/v3.27.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-p42q-9prx-q5wq",
+            "https://symfony.com/blog/cve-2026-48805-sandbox-state-regression-in-deprecated-internal-wrappers-in-src-resources-core-php"
+          ],
+          "PublishedDate": "2026-07-14T22:17:04.773Z",
+          "LastModifiedDate": "2026-07-17T03:18:15.357Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-48806",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.27.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-48806",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:84193a1a9130a99b1fb74ffca9732672f24ea060da7bc6ea2ab1163c80e27b6a",
+          "Title": "Twig is a template language for PHP. Prior to 3.27.0, ArrayExpression  ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.27.0, ArrayExpression does not guard dynamic mapping keys that are coerced to strings, allowing PHP to invoke __toString() on a Stringable object used as a mapping key without calling SandboxExtension::ensureToStringAllowed(). This issue is fixed in version 3.27.0.",
+          "Severity": "CRITICAL",
+          "CweIDs": [
+            "CWE-693",
+            "CWE-863"
+          ],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "nvd": 4
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+              "V3Score": 9.1
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-48806.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/9ff41014639ef0e8eb50ac7669191c309d863105",
+            "https://github.com/twigphp/Twig/releases/tag/v3.27.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-5v5v-ww74-355v",
+            "https://symfony.com/blog/cve-2026-48806-sandbox-tostring-policy-bypass-via-dynamic-mapping-keys"
+          ],
+          "PublishedDate": "2026-07-14T22:17:04.943Z",
+          "LastModifiedDate": "2026-07-17T03:17:51.22Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-48807",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.27.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-48807",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:8cdd8d957608cc5339ee5a9014896e05a5a84399528e41d35d2ac29224baeb43",
+          "Title": "Twig is a template language for PHP. Prior to 3.27.0, the sandbox __to ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.27.0, the sandbox __toString() checks do not fully cover Traversable values passed to join and replace filters or operands evaluated by the in and not in operators, allowing contained Stringable objects to be coerced to strings without consulting the sandbox policy. This issue is fixed in version 3.27.0.",
+          "Severity": "CRITICAL",
+          "CweIDs": [
+            "CWE-693",
+            "CWE-863"
+          ],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "nvd": 4
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+              "V3Score": 9.1
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-48807.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/releases/tag/v3.27.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-8x9c-rmqh-456c",
+            "https://symfony.com/blog/cve-2026-48807-sandbox-tostring-policy-bypass-via-traversable-in-join-replace-and-in-not-in-operators"
+          ],
+          "PublishedDate": "2026-07-14T22:17:05.09Z",
+          "LastModifiedDate": "2026-07-17T03:16:31.287Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2022-39261",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "1.44.7, 2.15.3, 3.4.3",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-39261",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:2b19ee292d90b11ab089828dce48510483690c6e25b467179c7d7370bbe22aa6",
+          "Title": "Twig is a template language for PHP. Versions 1.x prior to 1.44.7, 2.x ...",
+          "Description": "Twig is a template language for PHP. Versions 1.x prior to 1.44.7, 2.x prior to 2.15.3, and 3.x prior to 3.4.3 encounter an issue when the filesystem loader loads templates for which the name is a user input. It is possible to use the `source` or `include` statement to read arbitrary files from outside the templates' directory when using a namespace like `@somewhere/../some.file`. In such a case, validation is bypassed. Versions 1.44.7, 2.15.3, and 3.4.3 contain a fix for validation of such template names. There are no known workarounds aside from upgrading.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-22"
+          ],
+          "VendorSeverity": {
+            "bitnami": 3,
+            "ghsa": 3,
+            "nvd": 3,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "bitnami": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            },
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2022-39261.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/35f3035c5deb0041da7b84daf02dea074ddc7a0b",
+            "https://github.com/twigphp/Twig/commit/35f3035c5deb0041da7b84daf02dea074ddc7a0b%20%28v1.44.7%2C%20v2.15.3%2C%20v3.4.3%29",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-52m2-vc4m-jj33",
+            "https://lists.debian.org/debian-lts-announce/2022/10/msg00016.html",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/2OKRUHPVLIQVFPPJ2UWC3WV3WQO763NR",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/2OKRUHPVLIQVFPPJ2UWC3WV3WQO763NR/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/AUVTXMNPSZAHS3DWZEM56V5W4NPVR6L7",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/AUVTXMNPSZAHS3DWZEM56V5W4NPVR6L7/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/NWRFPZSR74SYVJKBTKTMYUK36IJ3SQJP",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/NWRFPZSR74SYVJKBTKTMYUK36IJ3SQJP/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/TW53TFJ6WWNXMUHOFACKATJTS7NIHVQE",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/TW53TFJ6WWNXMUHOFACKATJTS7NIHVQE/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/WV5TNNJLGG536TJH6DLCIAAZZIPV2GUD",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/WV5TNNJLGG536TJH6DLCIAAZZIPV2GUD/",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/YU4ZYX62H2NUAKKGUES4RZIM4KMTKZ7F",
+            "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/YU4ZYX62H2NUAKKGUES4RZIM4KMTKZ7F/",
+            "https://nvd.nist.gov/vuln/detail/CVE-2022-39261",
+            "https://symfony.com/blog/twig-security-release-possibility-to-load-a-template-outside-a-configured-directory-when-using-the-filesystem-loader",
+            "https://ubuntu.com/security/notices/USN-5947-1",
+            "https://www.cve.org/CVERecord?id=CVE-2022-39261",
+            "https://www.debian.org/security/2022/dsa-5248",
+            "https://www.drupal.org/sa-core-2022-016"
+          ],
+          "PublishedDate": "2022-09-28T14:15:10.827Z",
+          "LastModifiedDate": "2026-06-17T04:58:01.43Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-45411",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "3.14.0, 1.44.7, 2.16.0, 3.11.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-45411",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:87bce28c677b99de5934c21737a7e6bd8084f51434cfb66b0de6753693ac2d29",
+          "Title": "Twig is a template language for PHP. Under some circumstances, the san ...",
+          "Description": "Twig is a template language for PHP. Under some circumstances, the sandbox security checks are not run which allows user-contributed templates to bypass the sandbox restrictions. This vulnerability is fixed in 1.44.8, 2.16.1, and 3.14.0.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-693"
+          ],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "nvd": 3,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:H/A:H",
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:H",
+              "V3Score": 8.6,
+              "V40Score": 5.8
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:N/I:H/A:N",
+              "V3Score": 8.6
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2024-45411.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/11f68e2aeb526bfaf638e30d4420d8a710f3f7c6",
+            "https://github.com/twigphp/Twig/commit/11f68e2aeb526bfaf638e30d4420d8a710f3f7c6%20%28v3.14.0%29",
+            "https://github.com/twigphp/Twig/commit/2102dd135986db79192d26fb5f5817a566e0a7de",
+            "https://github.com/twigphp/Twig/commit/2102dd135986db79192d26fb5f5817a566e0a7de%20%28v2.16.1%29",
+            "https://github.com/twigphp/Twig/commit/41103dcdc2daab4c83cdd05b5b4fde5b7e41e635",
+            "https://github.com/twigphp/Twig/commit/7afa198603de49d147e90d18062e7b9addcf5233",
+            "https://github.com/twigphp/Twig/commit/7afa198603de49d147e90d18062e7b9addcf5233%20%28v1.44.8%29",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-6j75-5wfj-gh66",
+            "https://lists.debian.org/debian-lts-announce/2024/09/msg00031.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-45411",
+            "https://symfony.com/blog/twig-security-release-possible-sandbox-bypass",
+            "https://ubuntu.com/security/notices/USN-7456-1",
+            "https://www.cve.org/CVERecord?id=CVE-2024-45411"
+          ],
+          "PublishedDate": "2024-09-09T19:15:13.543Z",
+          "LastModifiedDate": "2026-06-17T07:54:09.913Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-46638",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.26.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46638",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:b46be086236ef7e624e7e49cd9e7923d039e6c6012b20b082067a421461a6c82",
+          "Title": "Twig is a template language for PHP. Prior to 3.26.0, {% sandbox %}{%  ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.26.0, {% sandbox %}{% include %} can include a template that was previously loaded outside the sandbox without re-invoking checkSecurity(), allowing the cached template to use tags, filters, and functions that should have been denied by SecurityPolicy::checkSecurity(). This issue is fixed in version 3.26.0.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-693"
+          ],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "nvd": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:H",
+              "V40Score": 5.8
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+              "V3Score": 8.1
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-46638.yaml",
+            "https://github.com/advisories/GHSA-6j75-5wfj-gh66",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/819c6a89fe0f261b8555c4f4d5e27d31984223ea",
+            "https://github.com/twigphp/Twig/releases/tag/v3.26.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-7fxw-r6jv-74c8",
+            "https://symfony.com/cve-2026-46638"
+          ],
+          "PublishedDate": "2026-07-14T22:16:56.553Z",
+          "LastModifiedDate": "2026-07-16T03:11:19.287Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-48808",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "3.0.0, 3.27.0, 2.0.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-48808",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:76c019e7c7f411026964b38cbbca1aa4b8d0c7405ee33fe26618b27863e32cc9",
+          "Title": "Twig is a template language for PHP. Prior to 3.27.0, the column filte ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.27.0, the column filter passes the active sandbox state as a boolean but does not forward the current Source to SandboxExtension::checkPropertyAllowed(), so SourcePolicyInterface decisions are lost and a template author can read public or magic properties not allowed by the sandbox policy. This issue is fixed in version 3.27.0.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-693",
+            "CWE-863"
+          ],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "nvd": 3
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-48808.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/09c6706407ed7b1cb2d7d1408004f811e47e0424",
+            "https://github.com/twigphp/Twig/releases/tag/v3.27.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-h8vq-8gpg-mhcg",
+            "https://symfony.com/blog/cve-2026-48808-sandbox-property-allowlist-bypass-via-the-column-filter-under-sourcepolicyinterface"
+          ],
+          "PublishedDate": "2026-07-14T22:17:05.427Z",
+          "LastModifiedDate": "2026-07-17T03:16:15.253Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-49981",
+          "VendorIDs": [
+            "GHSA-529h-vh3j-85hq"
+          ],
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "3.27.0",
+          "Status": "fixed",
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-49981",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory Composer",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Acomposer"
+          },
+          "Fingerprint": "sha256:ce0b5d1a0887d94ceacf2159a1f93aa53f384a8ea91518224fbc149971ca3f12",
+          "Title": "Twig is a template language for PHP. Prior to 3.27.0, the per-template ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.27.0, the per-template filter, tag, and function allow-list verdict is computed when a Template instance is constructed and can remain cached after sandbox state changes between renders, allowing a later sandboxed render to reuse a template that was originally checked with a different or empty policy. This issue is fixed in version 3.27.0.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-693",
+            "CWE-863"
+          ],
+          "VendorSeverity": {
+            "ghsa": 3,
+            "nvd": 3
+          },
+          "CVSS": {
+            "ghsa": {
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N",
+              "V40Score": 8.7
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N",
+              "V3Score": 8.2
+            }
+          },
+          "References": [
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/23eb6eb1267cb0d303b91eb5cff9b0c559c538a4",
+            "https://github.com/twigphp/Twig/releases/tag/v3.27.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-529h-vh3j-85hq"
+          ],
+          "PublishedDate": "2026-07-14T22:17:13.07Z",
+          "LastModifiedDate": "2026-07-21T16:17:13.723Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-51754",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "3.0.0, 3.11.2, 3.14.1, 2.0.0",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-51754",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:7a54a25ed7ec91556a8ef470ce733ca6207b8098d4f1cdc08012c8842d9f5be6",
+          "Title": "Twig is a template language for PHP. In a sandbox, an attacker can cal ...",
+          "Description": "Twig is a template language for PHP. In a sandbox, an attacker can call `__toString()` on an object even if the `__toString()` method is not allowed by the security policy when the object is part of an array or an argument list (arguments to a function or a filter for instance). This issue has been patched in versions 3.11.2 and 3.14.1. All users are advised to upgrade. There are no known workarounds for this issue.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-668"
+          ],
+          "VendorSeverity": {
+            "ghsa": 1,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:L/I:N/A:N",
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+              "V3Score": 2.2,
+              "V40Score": 2.1
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2024-51754.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/2bb8c2460a2c519c498df9b643d5277117155a73",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-6377-hfv9-hqf6",
+            "https://lists.debian.org/debian-lts-announce/2025/05/msg00039.html",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-51754",
+            "https://symfony.com/blog/cve-2024-51754-unguarded-calls-to-tostring-in-a-sandbox-when-an-object-is-in-an-array-or-an-argument-list",
+            "https://symfony.com/blog/unguarded-calls-to-__tostring-when-nesting-an-object-into-an-array",
+            "https://ubuntu.com/security/notices/USN-7456-1",
+            "https://www.cve.org/CVERecord?id=CVE-2024-51754"
+          ],
+          "PublishedDate": "2024-11-06T20:15:05.817Z",
+          "LastModifiedDate": "2026-06-17T08:06:16.223Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-51755",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.11.2, 3.14.1",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-51755",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:98d66e16c6815f0f532acb17ea8cd8a05656af4396b0a3120f950b1e88ef79fe",
+          "Title": "Twig is a template language for PHP. In a sandbox, an attacker can acc ...",
+          "Description": "Twig is a template language for PHP. In a sandbox, an attacker can access attributes of Array-like objects as they were not checked by the security policy. They are now checked via the property policy and the `__isset()` method is now called after the security check. This is a BC break. This issue has been patched in versions 3.11.2 and 3.14.1. All users are advised to upgrade. There are no known workarounds for this issue.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-668"
+          ],
+          "VendorSeverity": {
+            "ghsa": 1,
+            "ubuntu": 2
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:L/I:N/A:N",
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+              "V3Score": 2.2,
+              "V40Score": 2.1
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2024-51755.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/831c148e786178e5f2fde9db67266be3bf241c21",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-jjxq-ff2g-95vh",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-51755",
+            "https://symfony.com/blog/cve-2024-51755-unguarded-calls-to-isset-and-to-array-accesses-in-a-sandbox",
+            "https://symfony.com/blog/unguarded-calls-to-__isset-and-to-array-accesses-when-the-sandbox-is-enabled",
+            "https://www.cve.org/CVERecord?id=CVE-2024-51755"
+          ],
+          "PublishedDate": "2024-11-06T20:15:06.077Z",
+          "LastModifiedDate": "2026-06-17T08:06:16.337Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-46627",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "3.26.0, 2.0.0, 3.0.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46627",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:26660c3e19a17458ded1774af5302dd5753fd2a3e49e127192dc739bdc3ea66a",
+          "Title": "Twig is a template language for PHP. Prior to 3.26.0, the Twig sandbox ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.26.0, the Twig sandbox does not prevent a template from consuming CPU, memory, or wall-clock time, even under the strictest allow-list, allowing untrusted templates to cause resource exhaustion. This issue is addressed in version 3.26.0 by documenting that the sandbox does not protect against resource exhaustion.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-400"
+          ],
+          "VendorSeverity": {
+            "nvd": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 6.5
+            }
+          },
+          "References": [
+            "https://github.com/twigphp/Twig/commit/6bfa285e2f98651adb7aa480bf83a741d154f09f",
+            "https://github.com/twigphp/Twig/releases/tag/v3.26.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-923g-j88x-j34q",
+            "https://symfony.com/cve-2026-46627"
+          ],
+          "PublishedDate": "2026-07-14T22:16:54.7Z",
+          "LastModifiedDate": "2026-07-16T16:19:08.587Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-46628",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.26.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46628",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:d66e1850a1de96a7a966048dbc9ef771cb786515c2ae92f4a0fed4844513c498",
+          "Title": "Twig is a template language for PHP. Prior to 3.26.0, the deprecated s ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.26.0, the deprecated spaceless filter is registered as safe for HTML, causing Twig autoescaping to emit attacker-controlled markup unescaped when spaceless is applied to untrusted input. This issue is fixed in version 3.26.0.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-116"
+          ],
+          "VendorSeverity": {
+            "ghsa": 1,
+            "nvd": 2
+          },
+          "CVSS": {
+            "ghsa": {
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:N/VA:N/SC:L/SI:L/SA:N/E:U",
+              "V40Score": 1.3
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
+              "V3Score": 5.4
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-46628.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/3190b9ae12614dfd58cc5d8f394bac4708b17913",
+            "https://github.com/twigphp/Twig/releases/tag/v3.26.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-4j38-f5cw-54h7",
+            "https://symfony.com/cve-2026-46628"
+          ],
+          "PublishedDate": "2026-07-14T22:16:54.853Z",
+          "LastModifiedDate": "2026-07-16T03:11:52.69Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-46635",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.26.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46635",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:d9af4e7e3fbc78fce7e7c4ac65a61e2d68725fb0f8f05ddec2b00d012cb8c8f2",
+          "Title": "Twig is a template language for PHP. Prior to 3.26.0, the column filte ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.26.0, the column filter passes object arrays to PHP array_column(), which reads public and magic properties without reaching CoreExtension::getAttribute() or SandboxExtension::checkPropertyAllowed(), allowing an untrusted template author with column in allowedFilters to read properties that are not in the sandbox allowlist. This issue is fixed in version 3.26.0.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-863"
+          ],
+          "VendorSeverity": {
+            "ghsa": 1,
+            "nvd": 2
+          },
+          "CVSS": {
+            "ghsa": {
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+              "V40Score": 2.1
+            },
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:N",
+              "V3Score": 4.3
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-46635.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/f05c5011c25caf17de37614b7e04662022532ac4",
+            "https://github.com/twigphp/Twig/releases/tag/v3.26.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-vcc8-phrv-43wj",
+            "https://symfony.com/cve-2026-46635"
+          ],
+          "PublishedDate": "2026-07-14T22:16:56.27Z",
+          "LastModifiedDate": "2026-07-15T20:19:05.94Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-47730",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "3.26.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-47730",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:80f8e72c2370451cbd5e6bc7f222076e4fbcf42a3a9ee876b63213e0835932f0",
+          "Title": "Twig is a template language for PHP. From 3.0.0 until 3.26.0, Twig\\Pro ...",
+          "Description": "Twig is a template language for PHP. From 3.0.0 until 3.26.0, Twig\\Profiler\\Dumper\\HtmlDumper writes Profile::getTemplate() and Profile::getName() into HTML output without escaping, allowing attacker-controlled template or profile names to inject arbitrary HTML when a browser renders the profiler dump. This issue is fixed in version 3.26.0.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-79"
+          ],
+          "VendorSeverity": {
+            "ghsa": 1,
+            "nvd": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N",
+              "V3Score": 5.4
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-47730.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/a5f6e8793e603ef34fa86aed2a72f9fbe0b43745",
+            "https://github.com/twigphp/Twig/releases/tag/v3.26.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-2g2g-8p8h-fgwm",
+            "https://symfony.com/cve-2026-47730"
+          ],
+          "PublishedDate": "2026-07-14T22:16:59.53Z",
+          "LastModifiedDate": "2026-07-21T16:17:13.06Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-47732",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.26.0",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-47732",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:7026bdcafc57bad09cfef7c7d1c898cc38671e18362c1bb9274be8cb69c6971d",
+          "Title": "Twig is a template language for PHP. Prior to 3.26.0, several Twig lan ...",
+          "Description": "Twig is a template language for PHP. Prior to 3.26.0, several Twig language constructs trigger PHP string coercion on a Stringable operand without consulting SecurityPolicy::checkMethodAllowed(), allowing a sandboxed template author to invoke __toString() on objects reachable in the render context through conditional expressions, comparison operators, tests, template-loading tags, dynamic attribute names, spread arguments, the do tag, and the .. range operator. This issue is fixed in version 3.26.0.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-863"
+          ],
+          "VendorSeverity": {
+            "ghsa": 3,
+            "nvd": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 6.5
+            }
+          },
+          "References": [
+            "https://github.com/FriendsOfPHP/security-advisories/blob/master/twig/twig/CVE-2026-47732.yaml",
+            "https://github.com/twigphp/Twig",
+            "https://github.com/twigphp/Twig/commit/447d0b2331e01b8fc6e08119ac984e1ef50caef9",
+            "https://github.com/twigphp/Twig/releases/tag/v3.26.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-pr2w-4gpj-cpq4",
+            "https://symfony.com/cve-2026-47732"
+          ],
+          "PublishedDate": "2026-07-14T22:16:59.667Z",
+          "LastModifiedDate": "2026-07-16T03:06:57.963Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-46636",
+          "PkgID": "twig/twig@v3.4.0",
+          "PkgName": "twig/twig",
+          "PkgIdentifier": {
+            "PURL": "pkg:composer/twig/twig@v3.4.0",
+            "UID": "bace4ea7b09b632e"
+          },
+          "InstalledVersion": "v3.4.0",
+          "FixedVersion": "2.0.0, 3.0.0, 3.27.0",
+          "Status": "fixed",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-46636",
+          "DataSource": {
+            "ID": "php-security-advisories",
+            "Name": "PHP Security Advisories Database",
+            "URL": "https://github.com/FriendsOfPHP/security-advisories"
+          },
+          "Fingerprint": "sha256:f61eee08fcb59461488f4eaef608fcbf668747ad00827d2203c8e7e024b268c8",
+          "Title": "Twig is a template language for PHP. From version 1.0.0 to before vers ...",
+          "Description": "Twig is a template language for PHP. From version 1.0.0 to before version 3.27.0, SecurityPolicy::checkMethodAllowed() unconditionally whitelists all method calls on instances of Twig\\Markup. Twig\\Markup is not final, so subclasses inherit the bypass. An application that passes an object of a Markup-derived class into a sandboxed template (typically to mark a chunk of HTML as safe) inadvertently exposes every public method of that subclass to template authors, regardless of the configured allowedMethods list. This issue has been patched in version 3.27.0.",
+          "Severity": "UNKNOWN",
+          "CweIDs": [
+            "CWE-1336"
+          ],
+          "References": [
+            "http://github.com/twigphp/Twig/releases/tag/v3.27.0",
+            "https://github.com/twigphp/Twig/security/advisories/GHSA-64jr-qjx4-w2fh",
+            "https://security-tracker.debian.org/tracker/CVE-2026-46636",
+            "https://security-tracker.debian.org/tracker/DSA-6311-1",
+            "https://symfony.com/blog/cve-2026-46636-sandbox-filter-tag-and-function-allow-list-bypass-when-sandbox-state-changes-between-renders"
+          ],
+          "PublishedDate": "2026-09-04T22:17:17.36Z",
+          "LastModifiedDate": "2026-09-25T14:23:59.847Z"
+        }
+      ]
+    },
+    {
+      "Target": "Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "MisconfSummary": {
+        "Successes": 23,
+        "Failures": 4
+      },
+      "Misconfigurations": [
+        {
+          "Type": "Dockerfile Security Check",
+          "ID": "DS-0002",
+          "Title": "Image user should not be 'root'",
+          "Description": "Running containers with 'root' user can lead to a container escape situation. It is a best practice to run containers as non-root users, which can be done by adding a 'USER' statement to the Dockerfile.",
+          "Message": "Last USER command in Dockerfile should not be 'root'",
+          "Namespace": "builtin.dockerfile.DS002",
+          "Query": "data.builtin.dockerfile.DS002.deny",
+          "Resolution": "Add 'USER \u003cnon root user name\u003e' line to the Dockerfile",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/misconfig/ds-0002",
+          "References": [
+            "https://docs.docker.com/develop/develop-images/dockerfile_best-practices/",
+            "https://avd.aquasec.com/misconfig/ds-0002"
+          ],
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Provider": "Dockerfile",
+            "Service": "general",
+            "StartLine": 2,
+            "EndLine": 2,
+            "Code": {
+              "Lines": [
+                {
+                  "Number": 2,
+                  "Content": "USER root",
+                  "IsCause": true,
+                  "Annotation": "",
+                  "Truncated": false,
+                  "Highlighted": "\u001b[38;5;64mUSER\u001b[0m\u001b[38;5;37m root\u001b[0m",
+                  "FirstCause": true,
+                  "LastCause": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Type": "Dockerfile Security Check",
+          "ID": "DS-0005",
+          "Title": "ADD instead of COPY",
+          "Description": "You should use COPY instead of ADD unless you want to extract a tar file. Note that an ADD command will extract a tar file, which adds the risk of Zip-based vulnerabilities. Accordingly, it is advised to use a COPY command, which does not extract tar files.",
+          "Message": "Consider using 'COPY . /var/www/html' command instead of 'ADD . /var/www/html'",
+          "Namespace": "builtin.dockerfile.DS005",
+          "Query": "data.builtin.dockerfile.DS005.deny",
+          "Resolution": "Use COPY instead of ADD",
+          "Severity": "LOW",
+          "PrimaryURL": "https://avd.aquasec.com/misconfig/ds-0005",
+          "References": [
+            "https://docs.docker.com/engine/reference/builder/#add",
+            "https://avd.aquasec.com/misconfig/ds-0005"
+          ],
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Provider": "Dockerfile",
+            "Service": "general",
+            "StartLine": 3,
+            "EndLine": 3,
+            "Code": {
+              "Lines": [
+                {
+                  "Number": 3,
+                  "Content": "ADD . /var/www/html",
+                  "IsCause": true,
+                  "Annotation": "",
+                  "Truncated": false,
+                  "Highlighted": "\u001b[38;5;64mADD\u001b[0m . /var/www/html",
+                  "FirstCause": true,
+                  "LastCause": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "Type": "Dockerfile Security Check",
+          "ID": "DS-0026",
+          "Title": "No HEALTHCHECK defined",
+          "Description": "You should add HEALTHCHECK instruction in your docker container images to perform the health check on running containers.",
+          "Message": "Add HEALTHCHECK instruction in your Dockerfile",
+          "Namespace": "builtin.dockerfile.DS026",
+          "Query": "data.builtin.dockerfile.DS026.deny",
+          "Resolution": "Add HEALTHCHECK instruction in Dockerfile",
+          "Severity": "LOW",
+          "PrimaryURL": "https://avd.aquasec.com/misconfig/ds-0026",
+          "References": [
+            "https://blog.aquasec.com/docker-security-best-practices",
+            "https://avd.aquasec.com/misconfig/ds-0026"
+          ],
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Provider": "Dockerfile",
+            "Service": "general"
+          }
+        },
+        {
+          "Type": "Dockerfile Security Check",
+          "ID": "DS-0029",
+          "Title": "'apt-get' missing '--no-install-recommends'",
+          "Description": "'apt-get' install should use '--no-install-recommends' to minimize image size.",
+          "Message": "'--no-install-recommends' flag is missed: 'apt-get update \u0026\u0026 apt-get install -y curl'",
+          "Namespace": "builtin.dockerfile.DS029",
+          "Query": "data.builtin.dockerfile.DS029.deny",
+          "Resolution": "Add '--no-install-recommends' flag to 'apt-get'",
+          "Severity": "HIGH",
+          "PrimaryURL": "https://avd.aquasec.com/misconfig/ds-0029",
+          "References": [
+            "https://docs.docker.com/develop/develop-images/dockerfile_best-practices/",
+            "https://avd.aquasec.com/misconfig/ds-0029"
+          ],
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Provider": "Dockerfile",
+            "Service": "general",
+            "StartLine": 4,
+            "EndLine": 4,
+            "Code": {
+              "Lines": [
+                {
+                  "Number": 4,
+                  "Content": "RUN apt-get update \u0026\u0026 apt-get install -y curl",
+                  "IsCause": true,
+                  "Annotation": "",
+                  "Truncated": false,
+                  "Highlighted": "\u001b[38;5;64mRUN\u001b[0m apt-get update \u001b[38;5;245m\u0026\u0026\u001b[0m apt-get install -y curl",
+                  "FirstCause": true,
+                  "LastCause": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

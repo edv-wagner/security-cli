@@ -1,0 +1,956 @@
+{
+  "$defs": {
+    "CodeLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Commit"
+        },
+        "end_line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Line"
+        },
+        "kind": {
+          "const": "code",
+          "default": "code",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "snippet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Snippet"
+        },
+        "start_col": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Col"
+        },
+        "start_line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Line"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "CodeLocation",
+      "type": "object"
+    },
+    "Cvss": {
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "title": "Score",
+          "type": "number"
+        },
+        "vector": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vector"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "score"
+      ],
+      "title": "Cvss",
+      "type": "object"
+    },
+    "DependencyLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "direct": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direct"
+        },
+        "ecosystem": {
+          "title": "Ecosystem",
+          "type": "string"
+        },
+        "fixed_versions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fixed Versions",
+          "type": "array"
+        },
+        "installed_version": {
+          "title": "Installed Version",
+          "type": "string"
+        },
+        "kind": {
+          "const": "dependency",
+          "default": "dependency",
+          "title": "Kind",
+          "type": "string"
+        },
+        "manifest_path": {
+          "title": "Manifest Path",
+          "type": "string"
+        },
+        "package": {
+          "title": "Package",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ecosystem",
+        "package",
+        "installed_version",
+        "manifest_path"
+      ],
+      "title": "DependencyLocation",
+      "type": "object"
+    },
+    "Fix": {
+      "properties": {
+        "effort": {
+          "enum": [
+            "S",
+            "M",
+            "L"
+          ],
+          "title": "Effort",
+          "type": "string"
+        },
+        "patch_suggestion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Patch Suggestion"
+        },
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "steps",
+        "patch_suggestion",
+        "effort"
+      ],
+      "title": "Fix",
+      "type": "object"
+    },
+    "HttpLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "http",
+          "default": "http",
+          "title": "Kind",
+          "type": "string"
+        },
+        "method": {
+          "default": "GET",
+          "title": "Method",
+          "type": "string"
+        },
+        "normalized_path": {
+          "default": "",
+          "title": "Normalized Path",
+          "type": "string"
+        },
+        "parameter": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameter"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "HttpLocation",
+      "type": "object"
+    },
+    "ImageLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "fixed_versions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fixed Versions",
+          "type": "array"
+        },
+        "image": {
+          "title": "Image",
+          "type": "string"
+        },
+        "installed_version": {
+          "title": "Installed Version",
+          "type": "string"
+        },
+        "kind": {
+          "const": "image",
+          "default": "image",
+          "title": "Kind",
+          "type": "string"
+        },
+        "layer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer"
+        },
+        "package": {
+          "title": "Package",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image",
+        "package",
+        "installed_version"
+      ],
+      "title": "ImageLocation",
+      "type": "object"
+    },
+    "ManualOverride": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "enum": [
+                "info",
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Severity"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "enum": [
+                "true_positive",
+                "likely_true_positive",
+                "needs_review",
+                "likely_false_positive",
+                "false_positive"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verdict"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "ManualOverride",
+      "type": "object"
+    },
+    "Risk": {
+      "properties": {
+        "attack_surface": {
+          "enum": [
+            "internet",
+            "internal",
+            "local",
+            "none"
+          ],
+          "title": "Attack Surface",
+          "type": "string"
+        },
+        "auth_required": {
+          "title": "Auth Required",
+          "type": "boolean"
+        },
+        "impact": {
+          "title": "Impact",
+          "type": "string"
+        },
+        "preconditions": {
+          "title": "Preconditions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "preconditions",
+        "attack_surface",
+        "auth_required",
+        "impact"
+      ],
+      "title": "Risk",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "raw_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Ref"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "rule_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rule Name"
+        },
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        },
+        "tool_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Version"
+        }
+      },
+      "required": [
+        "tool",
+        "rule_id"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Suppression": {
+      "additionalProperties": false,
+      "properties": {
+        "expires": {
+          "title": "Expires",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "expires",
+        "source"
+      ],
+      "title": "Suppression",
+      "type": "object"
+    },
+    "TlsLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "title": "Host",
+          "type": "string"
+        },
+        "kind": {
+          "const": "tls",
+          "default": "tls",
+          "title": "Kind",
+          "type": "string"
+        },
+        "port": {
+          "title": "Port",
+          "type": "integer"
+        },
+        "starttls": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Starttls"
+        }
+      },
+      "required": [
+        "host",
+        "port"
+      ],
+      "title": "TlsLocation",
+      "type": "object"
+    },
+    "TriageRecord": {
+      "additionalProperties": false,
+      "description": "What is stored on a Finding: the LLM result plus provenance.",
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "prompt_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Version"
+        },
+        "result": {
+          "$ref": "#/$defs/TriageResult"
+        },
+        "source": {
+          "default": "llm",
+          "enum": [
+            "llm",
+            "cache",
+            "fallback"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "title": "TriageRecord",
+      "type": "object"
+    },
+    "TriageResult": {
+      "properties": {
+        "adjusted_severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Adjusted Severity",
+          "type": "string"
+        },
+        "confidence": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "duplicates_of": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Duplicates Of",
+          "type": "array"
+        },
+        "fingerprint": {
+          "title": "Fingerprint",
+          "type": "string"
+        },
+        "fix": {
+          "$ref": "#/$defs/Fix"
+        },
+        "injection_suspected": {
+          "title": "Injection Suspected",
+          "type": "boolean"
+        },
+        "reachability": {
+          "enum": [
+            "reachable",
+            "likely_reachable",
+            "unknown",
+            "unreachable"
+          ],
+          "title": "Reachability",
+          "type": "string"
+        },
+        "reviewer_notes": {
+          "title": "Reviewer Notes",
+          "type": "string"
+        },
+        "risk": {
+          "$ref": "#/$defs/Risk"
+        },
+        "root_cause": {
+          "title": "Root Cause",
+          "type": "string"
+        },
+        "severity_rationale": {
+          "title": "Severity Rationale",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "true_positive",
+            "likely_true_positive",
+            "needs_review",
+            "likely_false_positive",
+            "false_positive"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fingerprint",
+        "verdict",
+        "confidence",
+        "adjusted_severity",
+        "severity_rationale",
+        "risk",
+        "reachability",
+        "root_cause",
+        "fix",
+        "duplicates_of",
+        "injection_suspected",
+        "reviewer_notes"
+      ],
+      "title": "TriageResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "additional_locations": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "code": "#/$defs/CodeLocation",
+            "dependency": "#/$defs/DependencyLocation",
+            "http": "#/$defs/HttpLocation",
+            "image": "#/$defs/ImageLocation",
+            "tls": "#/$defs/TlsLocation"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/CodeLocation"
+          },
+          {
+            "$ref": "#/$defs/DependencyLocation"
+          },
+          {
+            "$ref": "#/$defs/ImageLocation"
+          },
+          {
+            "$ref": "#/$defs/HttpLocation"
+          },
+          {
+            "$ref": "#/$defs/TlsLocation"
+          }
+        ]
+      },
+      "title": "Additional Locations",
+      "type": "array"
+    },
+    "app_id": {
+      "default": "",
+      "title": "App Id",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "sast",
+        "secret",
+        "dependency",
+        "container",
+        "iac",
+        "dast",
+        "tls"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "confidence": {
+      "anyOf": [
+        {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Confidence"
+    },
+    "cvss": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cvss"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "cwe": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Cwe",
+      "type": "array"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Evidence"
+    },
+    "fingerprint": {
+      "title": "Fingerprint",
+      "type": "string"
+    },
+    "first_seen": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "First Seen"
+    },
+    "last_seen": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Seen"
+    },
+    "location": {
+      "discriminator": {
+        "mapping": {
+          "code": "#/$defs/CodeLocation",
+          "dependency": "#/$defs/DependencyLocation",
+          "http": "#/$defs/HttpLocation",
+          "image": "#/$defs/ImageLocation",
+          "tls": "#/$defs/TlsLocation"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CodeLocation"
+        },
+        {
+          "$ref": "#/$defs/DependencyLocation"
+        },
+        {
+          "$ref": "#/$defs/ImageLocation"
+        },
+        {
+          "$ref": "#/$defs/HttpLocation"
+        },
+        {
+          "$ref": "#/$defs/TlsLocation"
+        }
+      ],
+      "title": "Location"
+    },
+    "occurrences": {
+      "default": 1,
+      "title": "Occurrences",
+      "type": "integer"
+    },
+    "override": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManualOverride"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "owasp": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Owasp",
+      "type": "array"
+    },
+    "references": {
+      "items": {
+        "type": "string"
+      },
+      "title": "References",
+      "type": "array"
+    },
+    "related": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Related",
+      "type": "array"
+    },
+    "remediation": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Remediation"
+    },
+    "run_id": {
+      "default": "",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "severity_original": {
+      "default": "",
+      "title": "Severity Original",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "status": {
+      "default": "open",
+      "enum": [
+        "open",
+        "suppressed",
+        "fixed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "suppression": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Suppression"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "triage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TriageRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "vuln_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Vuln Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "fingerprint",
+    "category",
+    "title",
+    "severity",
+    "sources",
+    "location"
+  ],
+  "title": "Finding",
+  "type": "object"
+}

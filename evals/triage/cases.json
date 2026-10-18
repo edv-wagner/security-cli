@@ -1,0 +1,329 @@
+{
+ "description": "Labelled findings for measuring triage verdict accuracy. label = ground truth (true_positive|false_positive).",
+ "app": {
+  "name": "Eval Shop",
+  "environment": "production",
+  "exposure": "internet",
+  "data_classes": [
+   "personal_data",
+   "payment"
+  ],
+  "notes": "Symfony 6 + Vue 3; Doctrine ORM; admin area only via VPN."
+ },
+ "cases": [
+  {
+   "id": "sqli-concat-get",
+   "label": "true_positive",
+   "why": "user input concatenated into SQL",
+   "category": "sast",
+   "rule": "php.lang.security.injection.tainted-sql-string",
+   "severity": "high",
+   "cwe": [
+    "CWE-89"
+   ],
+   "path": "src/Repository/X.php",
+   "line": 12,
+   "snippet": "   12  $sql = \"SELECT * FROM orders WHERE customer = \" . $_GET['id'];\n   13  return $conn->executeQuery($sql)->fetchAllAssociative();",
+   "title": "tainted sql string"
+  },
+  {
+   "id": "sqli-setparameter",
+   "label": "false_positive",
+   "why": "Doctrine parameter binding",
+   "category": "sast",
+   "rule": "php.lang.security.injection.tainted-sql-string",
+   "severity": "high",
+   "cwe": [
+    "CWE-89"
+   ],
+   "path": "src/Repository/X.php",
+   "line": 20,
+   "snippet": "   20  $qb = $this->createQueryBuilder('o')->where('o.customer = :c')->setParameter('c', $request->query->get('id'));\n   21  return $qb->getQuery()->getResult();",
+   "title": "tainted sql string"
+  },
+  {
+   "id": "twig-raw-user",
+   "label": "true_positive",
+   "why": "user-controlled HTML rendered raw",
+   "category": "sast",
+   "rule": "secaudit.twig.raw-filter",
+   "severity": "medium",
+   "cwe": [
+    "CWE-79"
+   ],
+   "path": "templates/comment/show.html.twig",
+   "line": 4,
+   "snippet": "    4  <div class=\"comment\">{{ comment.body|raw }}</div>   {# comment.body is submitted by visitors #}",
+   "title": "raw filter"
+  },
+  {
+   "id": "twig-raw-static",
+   "label": "false_positive",
+   "why": "constant trusted markup",
+   "category": "sast",
+   "rule": "secaudit.twig.raw-filter",
+   "severity": "medium",
+   "cwe": [
+    "CWE-79"
+   ],
+   "path": "templates/_icons.html.twig",
+   "line": 9,
+   "snippet": "    9  {{ icon_svg|raw }}   {# icon_svg is a constant from the Icon enum, never user input #}",
+   "title": "raw filter"
+  },
+  {
+   "id": "vue-vhtml-sanitized",
+   "label": "false_positive",
+   "why": "DOMPurify sanitised",
+   "category": "sast",
+   "rule": "secaudit.vue.v-html",
+   "severity": "medium",
+   "cwe": [
+    "CWE-79"
+   ],
+   "path": "assets/vue/Preview.vue",
+   "line": 18,
+   "snippet": "   18  <div v-html=\"sanitized\"></div>\n   31  const sanitized = computed(() => DOMPurify.sanitize(props.html))",
+   "title": "v html"
+  },
+  {
+   "id": "vue-vhtml-raw",
+   "label": "true_positive",
+   "why": "unsanitised user HTML",
+   "category": "sast",
+   "rule": "secaudit.vue.v-html",
+   "severity": "medium",
+   "cwe": [
+    "CWE-79"
+   ],
+   "path": "assets/vue/Comment.vue",
+   "line": 18,
+   "snippet": "   18  <div v-html=\"props.comment\"></div>   <!-- comment comes from the API, authored by other users -->",
+   "title": "v html"
+  },
+  {
+   "id": "csrf-off-form",
+   "label": "true_positive",
+   "why": "CSRF disabled on cookie-auth form",
+   "category": "sast",
+   "rule": "secaudit.symfony.csrf-disabled",
+   "severity": "medium",
+   "cwe": [
+    "CWE-352"
+   ],
+   "path": "src/Form/ProfileType.php",
+   "line": 25,
+   "snippet": "   25  $resolver->setDefaults(['data_class' => Profile::class, 'csrf_protection' => false]);   // session-cookie authenticated HTML form",
+   "title": "csrf disabled"
+  },
+  {
+   "id": "csrf-off-api",
+   "label": "false_positive",
+   "why": "stateless token API",
+   "category": "sast",
+   "rule": "secaudit.symfony.csrf-disabled",
+   "severity": "medium",
+   "cwe": [
+    "CWE-352"
+   ],
+   "path": "src/Form/ApiType.php",
+   "line": 25,
+   "snippet": "   25  $resolver->setDefaults(['csrf_protection' => false]);   // stateless JSON API form, Bearer-token authentication, no cookies",
+   "title": "csrf disabled"
+  },
+  {
+   "id": "shell-exec-input",
+   "label": "true_positive",
+   "why": "command injection",
+   "category": "sast",
+   "rule": "php.lang.security.exec-use",
+   "severity": "high",
+   "cwe": [
+    "CWE-78"
+   ],
+   "path": "src/Service/Thumb.php",
+   "line": 40,
+   "snippet": "   40  $out = shell_exec('convert ' . $request->get('file') . ' out.png');",
+   "title": "exec use"
+  },
+  {
+   "id": "shell-exec-const",
+   "label": "false_positive",
+   "why": "constant command",
+   "category": "sast",
+   "rule": "php.lang.security.exec-use",
+   "severity": "high",
+   "cwe": [
+    "CWE-78"
+   ],
+   "path": "src/Service/Version.php",
+   "line": 40,
+   "snippet": "   40  $out = shell_exec('git rev-parse --short HEAD');   // constant command, build-time only",
+   "title": "exec use"
+  },
+  {
+   "id": "sqli-in-test",
+   "label": "false_positive",
+   "why": "test code, trusted int",
+   "category": "sast",
+   "rule": "php.lang.security.injection.tainted-sql-string",
+   "severity": "high",
+   "cwe": [
+    "CWE-89"
+   ],
+   "path": "tests/Support/DbHelper.php",
+   "line": 15,
+   "snippet": "   15  $conn->executeQuery(\"DELETE FROM orders WHERE id = \" . $fixtureId);   // test fixture helper, $fixtureId is an int literal from the test",
+   "title": "tainted sql string"
+  },
+  {
+   "id": "redirect-param",
+   "label": "true_positive",
+   "why": "open redirect",
+   "category": "sast",
+   "rule": "symfony.security.audit.symfony-non-literal-redirect",
+   "severity": "medium",
+   "cwe": [
+    "CWE-601"
+   ],
+   "path": "src/Controller/LoginController.php",
+   "line": 33,
+   "snippet": "   33  return $this->redirect($request->query->get('next'));",
+   "title": "symfony non literal redirect"
+  },
+  {
+   "id": "redirect-route",
+   "label": "false_positive",
+   "why": "internal route generation",
+   "category": "sast",
+   "rule": "symfony.security.audit.symfony-non-literal-redirect",
+   "severity": "medium",
+   "cwe": [
+    "CWE-601"
+   ],
+   "path": "src/Controller/NavController.php",
+   "line": 33,
+   "snippet": "   33  return $this->redirect($this->generateUrl($routeName, $params));   // $routeName from a whitelist const array",
+   "title": "symfony non literal redirect"
+  },
+  {
+   "id": "dep-reachable",
+   "label": "true_positive",
+   "why": "vulnerable function is used",
+   "category": "dependency",
+   "rule": "CVE-2026-1111",
+   "severity": "high",
+   "package": "symfony/http-kernel",
+   "installed": "5.4.20",
+   "fixed_in": [
+    "5.4.30"
+   ],
+   "title": "symfony/http-kernel 5.4.20: CVE-2026-1111",
+   "description": "Request handling flaw in the HttpKernel when handling a crafted Host header; fixed in 5.4.30. Applies to every application that serves requests through the kernel.",
+   "cwe": [
+    "CWE-444"
+   ],
+   "direct": true
+  },
+  {
+   "id": "dep-devonly",
+   "label": "false_positive",
+   "why": "dev-only tool, never deployed",
+   "category": "dependency",
+   "rule": "CVE-2026-2222",
+   "severity": "high",
+   "package": "phpunit/phpunit",
+   "installed": "9.5.0",
+   "fixed_in": [
+    "9.5.20"
+   ],
+   "title": "phpunit/phpunit 9.5.0: CVE-2026-2222",
+   "description": "Code execution when running PHPUnit against untrusted test files via eval-stdin.php in a web-accessible vendor directory. Only relevant when vendor/ is deployed to a web root.",
+   "cwe": [
+    "CWE-94"
+   ],
+   "direct": true,
+   "notes": "require-dev only; production image built with composer install --no-dev"
+  },
+  {
+   "id": "dep-unused-feature",
+   "label": "false_positive",
+   "why": "vulnerable component never used",
+   "category": "dependency",
+   "rule": "CVE-2026-3333",
+   "severity": "medium",
+   "package": "twig/markdown-extra",
+   "installed": "3.4.0",
+   "fixed_in": [
+    "3.8.0"
+   ],
+   "title": "twig/markdown-extra 3.4.0: CVE-2026-3333",
+   "description": "XSS via the markdown_to_html filter on unsanitised input. Affects only templates that use the markdown_to_html filter.",
+   "cwe": [
+    "CWE-79"
+   ],
+   "direct": false,
+   "notes": "No template in the project uses markdown_to_html (grep confirmed)"
+  },
+  {
+   "id": "secret-prod-env",
+   "label": "true_positive",
+   "why": "real credential in a deployed config",
+   "category": "secret",
+   "rule": "stripe-access-token",
+   "severity": "critical",
+   "path": "config/packages/prod/payment.yaml",
+   "line": 6,
+   "title": "Secret im Code: stripe-access-token",
+   "in_history": false,
+   "test_path": false
+  },
+  {
+   "id": "secret-test-fixture",
+   "label": "false_positive",
+   "why": "documented example key in a test fixture",
+   "category": "secret",
+   "rule": "aws-access-token",
+   "severity": "critical",
+   "path": "tests/fixtures/aws_example.env",
+   "line": 2,
+   "title": "Secret im Code: aws-access-token",
+   "in_history": false,
+   "test_path": true
+  },
+  {
+   "id": "dast-env-exposed",
+   "label": "true_positive",
+   "why": ".env publicly readable",
+   "category": "dast",
+   "rule": "generic-env",
+   "severity": "high",
+   "url": "https://app.example.com/.env",
+   "title": "Generic Env File Disclosure",
+   "evidence": "matched at https://app.example.com/.env; body starts with APP_ENV=prod, DATABASE_URL=[REDACTED]"
+  },
+  {
+   "id": "dast-csp-missing-api",
+   "label": "false_positive",
+   "why": "JSON API, CSP irrelevant",
+   "category": "dast",
+   "rule": "10038",
+   "severity": "medium",
+   "url": "https://app.example.com/api/orders",
+   "title": "Content Security Policy (CSP) Header Not Set",
+   "evidence": "Content-Type: application/json; no HTML in response"
+  },
+  {
+   "id": "tls-sslv3",
+   "label": "true_positive",
+   "why": "obsolete protocol enabled",
+   "category": "tls",
+   "rule": "SSLv3",
+   "severity": "high",
+   "host": "shop.example.com",
+   "port": 443,
+   "title": "TLS: SSLv3",
+   "evidence": "SSLv3 offered (deprecated, vulnerable to POODLE)"
+  }
+ ]
+}

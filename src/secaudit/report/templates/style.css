@@ -1,0 +1,20 @@
+:root { --fg:#1b1f24; --muted:#59636e; --line:#d8dee4; --bg:#fff; --card:#f6f8fa;
+        --crit:#a40e26; --high:#c2410c; --med:#a16207; --low:#1d4ed8; --info:#59636e; --ok:#1a7f37; }
+* { box-sizing: border-box; }
+body { font: 14px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg); background: var(--bg);
+       max-width: 980px; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 26px; margin: 0 0 12px; } h2 { font-size: 19px; margin: 32px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; } th, td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: var(--card); } td.n { text-align: right; }
+code, pre { font: 12px ui-monospace, Menlo, Consolas, monospace; } pre { background: var(--card); padding: 8px; overflow-x: auto; white-space: pre-wrap; border-radius: 4px; }
+.card { border: 1px solid var(--line); border-left-width: 5px; border-radius: 4px; padding: 10px 12px; margin: 12px 0; background: #fff; break-inside: avoid; }
+.sev-critical { border-left-color: var(--crit); } .sev-high { border-left-color: var(--high); } .sev-medium { border-left-color: var(--med); }
+.sev-low { border-left-color: var(--low); } .sev-info { border-left-color: var(--info); }
+.badge { display: inline-block; padding: 0 7px; border-radius: 10px; color: #fff; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.b-critical { background: var(--crit); } .b-high { background: var(--high); } .b-medium { background: var(--med); }
+.b-low { background: var(--low); } .b-info { background: var(--info); } .b-new { background: var(--ok); } .b-llm { background: #6639ba; }
+.muted { color: var(--muted); } .warn { background: #fff8c5; border: 1px solid #d4a72c; padding: 8px 10px; border-radius: 4px; margin: 10px 0; }
+.summary { background: var(--card); border: 1px solid var(--line); padding: 10px 14px; border-radius: 4px; }
+ul.meta { list-style: none; padding: 0; margin: 4px 0; } ul.meta li { margin: 2px 0; }
+@media print { body { max-width: none; padding: 0; } .card { page-break-inside: avoid; } }

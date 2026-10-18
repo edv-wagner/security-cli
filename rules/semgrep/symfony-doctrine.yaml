@@ -1,0 +1,34 @@
+rules:
+  - id: secaudit.doctrine.raw-sql-concat
+    languages: [php]
+    severity: ERROR
+    message: >-
+      SQL-Statement wird per String-Konkatenation/Interpolation gebaut. Parameter-Binding
+      (?/:name mit setParameter bzw. executeQuery($sql, $params)) verwenden.
+    metadata:
+      category: security
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      impact: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: $X->executeQuery($A . $B, ...)
+          - pattern: $X->executeStatement($A . $B, ...)
+          - pattern: $X->createQuery($A . $B)
+          - pattern: $X->createNativeQuery($A . $B, ...)
+          - pattern: $X->fetchAllAssociative($A . $B, ...)
+          - pattern: $X->fetchAssociative($A . $B, ...)
+      - pattern-not: $X->$M("...", ...)
+
+  - id: secaudit.symfony.csrf-disabled
+    languages: [php]
+    severity: WARNING
+    message: CSRF-Schutz ist für ein Formular deaktiviert. Nur bei zustandslosen APIs mit Token-Auth vertretbar.
+    metadata:
+      category: security
+      cwe: ["CWE-352: Cross-Site Request Forgery (CSRF)"]
+      owasp: ["A01:2021 - Broken Access Control"]
+      confidence: MEDIUM
+      impact: MEDIUM
+    pattern: "['csrf_protection' => false, ...]"

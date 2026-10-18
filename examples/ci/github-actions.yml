@@ -1,0 +1,57 @@
+# Example: static security scan on every pull request. Fails only on NEW findings (>= fail_on).
+# Copy to .github/workflows/security.yml. DAST is intentionally not part of CI (needs a running, authorized target).
+# Pin third-party actions by commit SHA in your repository (secaudit itself flags mutable tags).
+name: security
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  secaudit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write        # upload SARIF to code scanning
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }    # gitleaks scans the git history
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Install scanners
+        run: |
+          pip install semgrep
+          curl -sSfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/latest/download/gitleaks_8.30.1_linux_x64.tar.gz | tar xz -C /usr/local/bin gitleaks
+
+      - name: Install secaudit
+        run: pip install "git+https://example.invalid/your-org/security-cli.git"   # or: pip install ./path/to/security-cli
+
+      # The workspace (run history) is cached so --baseline latest compares against the previous CI run.
+      - uses: actions/cache@v4
+        with:
+          path: .secaudit
+          key: secaudit-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            secaudit-${{ github.ref_name }}-
+            secaudit-main-
+
+      - name: Scan
+        run: secaudit -q scan myapp --stages sast --baseline latest --yes --sarif-out secaudit.sarif
+        # exit 0 = ok, 1 = new findings >= fail_on, 2 = config/scope error
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: secaudit.sarif
+          category: secaudit
+
+      - name: Keep report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: secaudit-report
+          path: .secaudit/runs/myapp/*/report/

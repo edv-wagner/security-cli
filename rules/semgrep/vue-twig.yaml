@@ -1,0 +1,28 @@
+rules:
+  - id: secaudit.vue.v-html
+    languages: [generic]
+    paths:
+      include: ["*.vue"]
+    severity: WARNING
+    message: v-html rendert ungefiltertes HTML (XSS). Nur mit sanitisiertem Inhalt (z. B. DOMPurify) verwenden.
+    metadata:
+      category: security
+      cwe: ["CWE-79: Cross-site Scripting"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      impact: MEDIUM
+    pattern: v-html=...
+
+  - id: secaudit.twig.raw-filter
+    languages: [generic]
+    paths:
+      include: ["*.twig"]
+    severity: WARNING
+    message: Twig-Filter |raw schaltet das Auto-Escaping ab (XSS). Sicherstellen, dass der Wert vertrauenswürdig/sanitisiert ist.
+    metadata:
+      category: security
+      cwe: ["CWE-79: Cross-site Scripting"]
+      owasp: ["A03:2021 - Injection"]
+      confidence: MEDIUM
+      impact: MEDIUM
+    pattern: "|raw"
