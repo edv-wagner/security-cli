@@ -96,7 +96,7 @@ def apply_overrides(findings: list[Finding], store: Store, app_id: str) -> None:
 async def run_triage(
     findings: list[Finding], t: TargetConfig, cfg: GlobalConfig, out: Output, store: Store, *,
     dry_run_dir: Path | None = None, confirm: Callable[[float], bool] | None = None,
-    client: TriageClient | None = None, yes: bool = False,
+    client: TriageClient | None = None, yes: bool = False, api_key: str | None = None,
 ) -> TriageOutcome:
     c = cfg.triage
     res = TriageOutcome()
@@ -146,7 +146,7 @@ async def run_triage(
             res.skipped = (f"estimated cost ${res.est_cost_usd:.2f} exceeds max_cost_usd ${c.max_cost_usd:.2f} — "
                            "triage skipped (raise triage.max_cost_usd, lower max_findings, or use batch mode)")
             return res
-    cl = client or TriageClient(c, out)
+    cl = client or TriageClient(c, out, api_key=api_key)
     try:
         # First request alone: it writes the prompt cache; the rest then run in parallel and read from it.
         await _one_group(cl, ctx, groups[0], c, out, res, store, keys)

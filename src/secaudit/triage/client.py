@@ -66,9 +66,10 @@ def user_message(findings_xml: list[str]) -> dict[str, Any]:
 
 
 class TriageClient:
-    def __init__(self, cfg: TriageConfig, out: Output, sdk: Any | None = None) -> None:
+    def __init__(self, cfg: TriageConfig, out: Output, sdk: Any | None = None, api_key: str | None = None) -> None:
         self.cfg, self.out = cfg, out
         self._sdk = sdk
+        self._api_key = api_key         # None: the SDK resolves credentials itself (env, profiles)
         self._use_fallbacks = cfg.fallbacks
         self.usage = Usage()
         self._sem = asyncio.Semaphore(cfg.concurrency)
@@ -80,7 +81,7 @@ class TriageClient:
                 import anthropic
             except ImportError as e:      # pragma: no cover
                 raise TriageAuthError("anthropic SDK not installed") from e
-            self._sdk = anthropic.AsyncAnthropic(max_retries=3, timeout=600.0)
+            self._sdk = anthropic.AsyncAnthropic(api_key=self._api_key, max_retries=3, timeout=600.0)
         return self._sdk
 
     def _kwargs(self, app_context: str, xml: list[str]) -> dict[str, Any]:

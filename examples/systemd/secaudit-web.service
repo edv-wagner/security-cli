@@ -1,0 +1,41 @@
+# /etc/systemd/system/secaudit-web.service
+#
+# Runs the secaudit web UI as the SAME user that owns the workspace (files are 0600/0700), on the machine that has the
+# scanners and Docker. There is no user login: keep the bind address internal and restrict clients with allow_cidrs.
+#
+#   sudo cp examples/systemd/secaudit-web.service /etc/systemd/system/
+#   sudo install -m 600 -o secaudit /dev/null /etc/secaudit/web.env   # credentials, see below
+#   sudo systemctl daemon-reload && sudo systemctl enable --now secaudit-web
+[Unit]
+Description=secaudit web UI
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=secaudit
+Group=secaudit
+WorkingDirectory=/srv/secaudit
+# ${VAR} credentials of the targets and ANTHROPIC_API_KEY can live here, e.g. (the environment wins over the vault the
+# UI writes; for the vault, point SECAUDIT_MASTER_KEY_FILE to a key outside the workspace, e.g. /etc/secaudit/master.key):
+#   SHOP_TEST_USER=demo
+#   SHOP_TEST_PASS=...
+#   ANTHROPIC_API_KEY=sk-ant-...
+EnvironmentFile=/etc/secaudit/web.env
+# the network and client restrictions come from `webui:` in /srv/secaudit/secaudit.yaml (allow_cidrs, allowed_hosts)
+ExecStart=/srv/secaudit/.venv/bin/secaudit --config /srv/secaudit/secaudit.yaml web --host 10.20.0.5 --port 8765
+Restart=on-failure
+RestartSec=5
+# running scans are cancelled cleanly on stop (containers removed); give them time
+TimeoutStopSec=60
+KillMode=mixed
+
+# hardening that does not get in the way of the scanners
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/srv/secaudit
+
+[Install]
+WantedBy=multi-user.target

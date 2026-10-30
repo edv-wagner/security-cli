@@ -25,7 +25,20 @@ CREATE TABLE IF NOT EXISTS seen(
 CREATE TABLE IF NOT EXISTS triage_cache(key TEXT PRIMARY KEY, result TEXT, created TEXT);
 CREATE TABLE IF NOT EXISTS overrides(app_id TEXT, fingerprint TEXT, data TEXT, created TEXT, PRIMARY KEY(app_id, fingerprint));
 CREATE INDEX IF NOT EXISTS idx_runs_app ON runs(app_id, started);
+CREATE TABLE IF NOT EXISTS jobs(
+  job_id TEXT PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL, created TEXT, started TEXT, finished TEXT,
+  exit_code INTEGER, params TEXT, result TEXT, error TEXT);
+CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created);
 """
+
+# a run that is still 'running' after this long (on top of max_run_minutes) was killed hard
+STALE_GRACE_MINUTES = 30
+DEFAULT_STALE_MINUTES = 120 + STALE_GRACE_MINUTES
+
+
+def _job_row(r: tuple) -> dict:  # type: ignore[type-arg]
+    return {"job_id": r[0], "kind": r[1], "status": r[2], "created": r[3], "started": r[4], "finished": r[5],
+            "exit_code": r[6], "params": json.loads(r[7] or "{}"), "result": json.loads(r[8] or "null"), "error": r[9]}
 
 
 @dataclass
@@ -61,12 +74,15 @@ def private_mkdir(path: Path, stop_at: Path) -> None:
 _STALE_SECRET_GLOBS = ("raw/nuclei-secrets.yaml", "raw/zap/plan.yaml", "raw/gl-*/report.json", "raw/gl-*/gitleaks.toml")
 
 
-def sweep_stale_secrets(workspace: Path) -> int:
+def sweep_stale_secrets(workspace: Path, active_runs: frozenset[str] | set[str] = frozenset()) -> int:
     """Files that carry credentials/raw secrets are deleted right after use. A hard kill (SIGKILL, power loss)
-    skips that cleanup, so every new run removes leftovers of earlier runs."""
+    skips that cleanup, so every new run removes leftovers of earlier runs. Runs that are still in progress
+    (active_runs, e.g. a parallel scan started from the web UI) are never touched."""
     n = 0
     for pattern in _STALE_SECRET_GLOBS:
         for p in (workspace / "runs").glob(f"*/*/{pattern}"):
+            if p.relative_to(workspace / "runs").parts[1] in active_runs:
+                continue
             p.unlink(missing_ok=True)
             n += 1
     return n
@@ -88,18 +104,28 @@ class Store:
         ensure_workspace(workspace)
         path = workspace / "secaudit.db"
         new = not path.exists()
-        self.db = sqlite3.connect(path)
+        self.db = sqlite3.connect(path, timeout=30, check_same_thread=False)  # one request/job at a time per Store
         if new:
             os.chmod(path, 0o600)
+        self.db.execute("PRAGMA busy_timeout=30000")
+        self.db.execute("PRAGMA journal_mode=WAL")   # readers (web UI) never block the scan's writes
         self.db.executescript(SCHEMA)
 
     def close(self) -> None:
         self.db.close()
 
-    def start_run(self, run_id: str, app_id: str, profile: str) -> None:
-        # runs killed hard (SIGKILL, crash) never reach finish_run; don't leave them 'running' forever
-        self.db.execute("UPDATE runs SET status='aborted' WHERE app_id=? AND status='running' AND started < ?",
-                        (app_id, (datetime.now(UTC) - timedelta(hours=6)).isoformat()))
+    def active_run_ids(self, stale_after_minutes: int = DEFAULT_STALE_MINUTES) -> set[str]:
+        """Runs that are really in progress: status 'running' and younger than the stale limit."""
+        cutoff = (datetime.now(UTC) - timedelta(minutes=stale_after_minutes)).isoformat()
+        rows = self.db.execute("SELECT run_id FROM runs WHERE status='running' AND started >= ?", (cutoff,)).fetchall()
+        return {r[0] for r in rows}
+
+    def start_run(self, run_id: str, app_id: str, profile: str,
+                  stale_after_minutes: int = DEFAULT_STALE_MINUTES) -> None:
+        # runs killed hard (SIGKILL, crash) never reach finish_run; don't leave them 'running' forever.
+        # The limit follows max_run_minutes, so a legitimately long run is not marked aborted by a newer one.
+        self.db.execute("UPDATE runs SET status='aborted' WHERE status='running' AND started < ?",
+                        ((datetime.now(UTC) - timedelta(minutes=stale_after_minutes)).isoformat(),))
         self.db.execute("INSERT INTO runs(run_id, app_id, profile, started, status) VALUES(?,?,?,?,?)",
                         (run_id, app_id, profile, _now(), "running"))
         self.db.commit()
@@ -181,6 +207,132 @@ class Store:
     def finish_run(self, run_id: str, status: str, covered: set[str], manifest: dict) -> None:  # type: ignore[type-arg]
         self.db.execute("UPDATE runs SET finished=?, status=?, covered=?, manifest=? WHERE run_id=?",
                         (_now(), status, json.dumps(sorted(covered)), json.dumps(manifest, default=str), run_id))
+        self.db.commit()
+
+
+    # -- web UI / maintenance queries ----------------------------------------
+    def delete_override(self, app_id: str, fingerprint: str) -> bool:
+        cur = self.db.execute("DELETE FROM overrides WHERE app_id=? AND fingerprint=?", (app_id, fingerprint))
+        self.db.commit()
+        return cur.rowcount > 0
+
+    def list_overrides(self, app_id: str | None = None) -> list[tuple[str, str, str, str]]:
+        """(app_id, fingerprint, data_json, created)"""
+        if app_id:
+            rows = self.db.execute("SELECT app_id, fingerprint, data, created FROM overrides WHERE app_id=? "
+                                   "ORDER BY created DESC", (app_id,)).fetchall()
+        else:
+            rows = self.db.execute("SELECT app_id, fingerprint, data, created FROM overrides ORDER BY created DESC").fetchall()
+        return [tuple(r) for r in rows]
+
+    def apps_of_fingerprint(self, fingerprint: str) -> list[str]:
+        rows = self.db.execute("SELECT DISTINCT app_id FROM seen WHERE fingerprint=?", (fingerprint,)).fetchall()
+        return [r[0] for r in rows]
+
+    def finding_history(self, app_id: str, fingerprint: str) -> list[dict]:  # type: ignore[type-arg]
+        """Every run of the app that contained the finding (newest first) with its status/severity at that time."""
+        rows = self.db.execute(
+            "SELECT r.run_id, r.started, r.status, f.severity, f.status FROM findings f JOIN runs r ON r.run_id=f.run_id "
+            "WHERE r.app_id=? AND f.fingerprint=? ORDER BY r.started DESC", (app_id, fingerprint)).fetchall()
+        seen = self.db.execute("SELECT first_seen, last_seen, first_run FROM seen WHERE app_id=? AND fingerprint=?",
+                               (app_id, fingerprint)).fetchone()
+        hist = [{"run_id": r[0], "started": r[1], "run_status": r[2], "severity": r[3], "status": r[4]} for r in rows]
+        return [{"first_seen": seen[0] if seen else None, "last_seen": seen[1] if seen else None,
+                 "first_run": seen[2] if seen else None, "runs": hist}]
+
+    def count_runs(self, app_id: str | None = None, status: str | None = None) -> int:
+        q, args = "SELECT COUNT(*) FROM runs WHERE 1=1", []
+        if app_id:
+            q += " AND app_id=?"
+            args.append(app_id)
+        if status:
+            q += " AND status=?"
+            args.append(status)
+        return int(self.db.execute(q, args).fetchone()[0])
+
+    def query_runs(self, app_id: str | None = None, status: str | None = None, limit: int = 50,
+                   offset: int = 0) -> list[tuple[str, str, str, str, int]]:
+        q = ("SELECT r.run_id, r.app_id, r.started, r.status, "
+             "(SELECT COUNT(*) FROM findings f WHERE f.run_id=r.run_id) FROM runs r WHERE 1=1")
+        args: list[object] = []
+        if app_id:
+            q += " AND r.app_id=?"
+            args.append(app_id)
+        if status:
+            q += " AND r.status=?"
+            args.append(status)
+        q += " ORDER BY r.started DESC LIMIT ? OFFSET ?"
+        args += [limit, offset]
+        return [tuple(r) for r in self.db.execute(q, args).fetchall()]
+
+    def run_ids_of_app(self, app_id: str) -> list[tuple[str, str, str]]:
+        """(run_id, started, status), oldest first."""
+        rows = self.db.execute("SELECT run_id, started, status FROM runs WHERE app_id=? ORDER BY started", (app_id,)).fetchall()
+        return [tuple(r) for r in rows]
+
+    def delete_run(self, run_id: str) -> None:
+        self.db.execute("DELETE FROM findings WHERE run_id=?", (run_id,))
+        self.db.execute("DELETE FROM runs WHERE run_id=?", (run_id,))
+        self.db.commit()
+
+    # -- jobs (web UI) ---------------------------------------------------------
+    def job_insert(self, job_id: str, kind: str, params_json: str) -> None:
+        self.db.execute("INSERT INTO jobs(job_id, kind, status, created, params) VALUES(?,?,?,?,?)",
+                        (job_id, kind, "queued", _now(), params_json))
+        self.db.commit()
+
+    def job_update(self, job_id: str, **fields: object) -> None:
+        allowed = {"status", "started", "finished", "exit_code", "result", "error"}
+        bad = set(fields) - allowed
+        if bad:
+            raise ValueError(f"unknown job fields: {sorted(bad)}")
+        if not fields:
+            return
+        sets = ", ".join(f"{k}=?" for k in fields)
+        self.db.execute(f"UPDATE jobs SET {sets} WHERE job_id=?", (*fields.values(), job_id))  # noqa: S608 - keys whitelisted
+        self.db.commit()
+
+    def job_get(self, job_id: str) -> dict | None:  # type: ignore[type-arg]
+        row = self.db.execute("SELECT job_id, kind, status, created, started, finished, exit_code, params, result, error "
+                              "FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        return _job_row(row) if row else None
+
+    def job_list(self, limit: int = 100, status: str | None = None) -> list[dict]:  # type: ignore[type-arg]
+        q = "SELECT job_id, kind, status, created, started, finished, exit_code, params, result, error FROM jobs"
+        args: list[object] = []
+        if status:
+            q += " WHERE status=?"
+            args.append(status)
+        q += " ORDER BY created DESC LIMIT ?"
+        args.append(limit)
+        return [_job_row(r) for r in self.db.execute(q, args).fetchall()]
+
+    def job_mark_interrupted(self) -> list[str]:
+        """Jobs left 'running'/'queued' by a crashed or stopped server."""
+        ids = [r[0] for r in self.db.execute("SELECT job_id FROM jobs WHERE status IN ('running','queued',"
+                                             "'waiting_confirmation')").fetchall()]
+        if ids:
+            self.db.execute("UPDATE jobs SET status='aborted', finished=?, error='server restarted' "
+                            "WHERE status IN ('running','queued','waiting_confirmation')", (_now(),))
+            self.db.commit()
+        return ids
+
+    def running_run_ids(self) -> list[str]:
+        return [r[0] for r in self.db.execute("SELECT run_id FROM runs WHERE status='running'").fetchall()]
+
+    def mark_runs_aborted(self, run_ids: list[str]) -> None:
+        for rid in run_ids:
+            self.db.execute("UPDATE runs SET status='aborted', finished=? WHERE run_id=? AND status='running'", (_now(), rid))
+        self.db.commit()
+
+    def update_manifest(self, run_id: str, patch: dict) -> None:  # type: ignore[type-arg]
+        """Merge top-level keys into the run manifest (e.g. the triage section after a later triage run)."""
+        row = self.db.execute("SELECT manifest FROM runs WHERE run_id=?", (run_id,)).fetchone()
+        if row is None:
+            raise KeyError(run_id)
+        m = json.loads(row[0] or "{}")
+        m.update(patch)
+        self.db.execute("UPDATE runs SET manifest=? WHERE run_id=?", (json.dumps(m, default=str), run_id))
         self.db.commit()
 
     def diff(self, app_id: str, run_id: str, current: list[Finding], covered: set[str],

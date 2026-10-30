@@ -11,6 +11,7 @@ import yaml
 from pydantic import ValidationError
 
 from secaudit.config.models import GlobalConfig, TargetConfig
+from secaudit.vault import EnvLookup, VaultError
 
 _ENV = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 _SENSITIVE_KEYS = {"password", "token", "cookie", "secret"}
@@ -36,19 +37,25 @@ def discover_config(explicit: Path | None = None, cwd: Path | None = None) -> Pa
                       + "). Run `secaudit init`.")
 
 
-def _expand(obj: Any, path: str, missing: list[str], placeholder: str = "") -> Any:
+def _expand(obj: Any, path: str, missing: list[str], placeholder: str = "", lookup: EnvLookup | None = None) -> Any:
+    """lookup: where ${VAR} comes from. Default: the process environment; services pass one that also reads the vault."""
+    get = lookup or os.environ.get
     if isinstance(obj, str):
         def repl(m: re.Match[str]) -> str:
-            val = os.environ.get(m.group(1))
+            try:
+                val = get(m.group(1))
+            except VaultError as e:                 # say that the vault is broken, not just that the variable is unset
+                missing.append(f"{path}: ${{{m.group(1)}}} (vault: {e})")
+                return placeholder
             if val is None:
                 missing.append(f"{path}: ${{{m.group(1)}}}")
                 return placeholder
             return val
         return _ENV.sub(repl, obj)
     if isinstance(obj, dict):
-        return {k: _expand(v, f"{path}.{k}" if path else str(k), missing, placeholder) for k, v in obj.items()}
+        return {k: _expand(v, f"{path}.{k}" if path else str(k), missing, placeholder, lookup) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [_expand(v, f"{path}[{i}]", missing, placeholder) for i, v in enumerate(obj)]
+        return [_expand(v, f"{path}[{i}]", missing, placeholder, lookup) for i, v in enumerate(obj)]
     return obj
 
 
@@ -104,12 +111,14 @@ def _resolve_local_rule(entry: str, base: Path) -> str:
     return entry
 
 
-def load_target(file: Path, allow_missing_env: bool = False) -> tuple[TargetConfig, list[str]]:
-    """allow_missing_env: for report/triage commands that never use the credentials."""
+def load_target(file: Path, allow_missing_env: bool = False,
+                lookup: EnvLookup | None = None) -> tuple[TargetConfig, list[str]]:
+    """allow_missing_env: for report/triage commands that never use the credentials.
+    lookup: resolves ${VAR} (default: the process environment only)."""
     raw = _load_yaml(file)
     warnings = plaintext_credential_warnings(raw)
     missing: list[str] = []
-    expanded = _expand(raw, "", missing, "<unset>" if allow_missing_env else "")
+    expanded = _expand(raw, "", missing, "<unset>" if allow_missing_env else "", lookup)
     if missing and not allow_missing_env:
         raise ConfigError(f"{file}: unset environment variables:\n  " + "\n  ".join(missing))
     try:

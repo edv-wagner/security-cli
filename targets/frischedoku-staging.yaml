@@ -1,0 +1,30 @@
+id: frischedoku-staging
+name: "frischedoku-staging"
+environment: staging # local | staging | production
+exposure: internet # internet | internal | local
+data_classes: []
+authorization:
+  statement: "Eigene Anwendung"
+  valid_until: 2027-03-31
+allow_active: true
+
+repo:
+  path: "~/Github/frische-doku"
+  history: true
+
+# images: [example-php:latest]
+
+web:
+  base_url: https://staging-edeka-seuffert.edv-wagner.com
+  spa: true
+  rate_limit_rps: 10
+  auth:
+    type: json_login # the API takes JSON {username, password}, not a form
+    login_url: /api/v1/auth/login
+    username_field: username
+    password_field: password
+    verify_path: /api/v1/auth/me # 200 only with a valid session cookie
+    password: ${FRISCHE_DOKU_STAGING_PASSWORD}
+    username: ${FRISCHE_DOKU_STAGING_USER}
+
+context_notes: ""

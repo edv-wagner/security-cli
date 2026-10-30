@@ -7,7 +7,7 @@ from typing import Annotated
 import typer
 
 from secaudit import __version__
-from secaudit.cli.commands import doctor, init, report, scan, schema, targets, triage, update
+from secaudit.cli.commands import doctor, init, report, scan, schema, targets, triage, update, web
 from secaudit.cli.state import AppState
 from secaudit.logging import Output, resolve_verbosity
 
@@ -44,6 +44,7 @@ app.command("doctor")(doctor.doctor_cmd)
 app.command("update")(update.update_cmd)
 app.command("scan")(scan.scan_cmd)
 app.command("schema")(schema.schema_cmd)
+app.command("web")(web.web_cmd)
 app.add_typer(targets.targets_app, name="targets")
 app.add_typer(triage.triage_app, name="triage")
 app.add_typer(report.report_app, name="report")

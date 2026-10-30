@@ -47,7 +47,7 @@ def _params(cfg: GlobalConfig, ctx: str, xml: list[str]) -> dict[str, Any]:
 
 
 async def submit(findings: list[Finding], t: TargetConfig, cfg: GlobalConfig, out: Output, store: Store,
-                 run_dir: Path, sdk: Any | None = None, yes: bool = False) -> TriageOutcome:
+                 run_dir: Path, sdk: Any | None = None, yes: bool = False, api_key: str | None = None) -> TriageOutcome:
     c = cfg.triage
     res = TriageOutcome()
     cand = select(findings, c)
@@ -74,7 +74,7 @@ async def submit(findings: list[Finding], t: TargetConfig, cfg: GlobalConfig, ou
         return res
     if sdk is None:
         import anthropic
-        sdk = anthropic.AsyncAnthropic()
+        sdk = anthropic.AsyncAnthropic(api_key=api_key)
     reqs: list[Any] = []
     gmap: dict[str, list[str]] = {}
     for i, g in enumerate(groups):
@@ -91,7 +91,7 @@ async def submit(findings: list[Finding], t: TargetConfig, cfg: GlobalConfig, ou
 
 
 async def collect(findings: list[Finding], cfg: GlobalConfig, out: Output, store: Store, run_dir: Path,
-                  sdk: Any | None = None) -> TriageOutcome:
+                  sdk: Any | None = None, api_key: str | None = None) -> TriageOutcome:
     c = cfg.triage
     res = TriageOutcome()
     sf = run_dir / "triage" / STATE
@@ -101,7 +101,7 @@ async def collect(findings: list[Finding], cfg: GlobalConfig, out: Output, store
     st = json.loads(sf.read_text())
     if sdk is None:
         import anthropic
-        sdk = anthropic.AsyncAnthropic()
+        sdk = anthropic.AsyncAnthropic(api_key=api_key)
     batch = await sdk.messages.batches.retrieve(st["batch_id"])
     if batch.processing_status != "ended":
         res.skipped = f"batch {st['batch_id']} still {batch.processing_status}"

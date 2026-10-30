@@ -1,0 +1,38 @@
+id: frische-doku-local
+name: "frische-doku (lokale Dev-Instanz)"
+environment: local # local | staging | production
+exposure: local # internet | internal | local
+data_classes: []
+authorization:
+  statement: "Eigene lokale Entwicklungsinstanz mit Demo-Daten"
+  valid_until: 2027-03-31
+allow_active: true
+
+repo:
+  path: "~/Github/frische-doku"
+  history: true
+
+web:
+  # The Vite dev server: it serves the SPA and proxies /api and /health to the app on :8080,
+  # so the scanner sees one origin, the way it will in production.
+  base_url: http://localhost:5173
+  spa: true
+  rate_limit_rps: 10
+  # The crawler must not log its own session out.
+  exclude_paths: ["^/api/v1/auth/logout"]
+  auth:
+    type: json_login # the API takes JSON {username, password}, not a form
+    login_url: /api/v1/auth/login
+    username_field: username
+    password_field: password
+    verify_path: /api/v1/auth/me # 200 only with a valid session cookie
+    username: ${FRISCHE_DOKU_LOCAL_USER}
+    password: ${FRISCHE_DOKU_LOCAL_PASSWORD}
+
+context_notes: >-
+  Lokale Docker-Dev-Instanz (compose.yaml): APP_ENV=dev, APP_DEBUG=1, SPA über den
+  Vite-Dev-Server, plain HTTP ohne TLS/HSTS. Befunde, die nur daran hängen (Debug-Ausgaben,
+  Sourcemaps, fehlendes TLS), gelten nicht für Produktion. Demo-Daten aus
+  backend/fixtures/AppFixtures.php; die DB ist als disposable markiert, nach einem aktiven
+  Scan stellt `make fixtures` den Ausgangszustand wieder her. Der Login-Limiter erlaubt
+  5 Versuche pro 15 Minuten je IP und Konto.

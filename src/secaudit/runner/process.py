@@ -106,7 +106,7 @@ async def run(
         state.pgids.add(pgid)
 
     tool = Path(argv[0]).name if argv[0] != "docker" else "docker"
-    live = out.verbosity >= Verbosity.VERBOSE or stream_stderr and out.verbosity >= Verbosity.DEBUG
+    live = out.has_sinks or out.verbosity >= Verbosity.VERBOSE or stream_stderr and out.verbosity >= Verbosity.DEBUG
 
     def on_line(line: str) -> None:
         if line.strip():

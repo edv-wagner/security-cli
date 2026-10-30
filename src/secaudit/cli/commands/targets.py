@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-from datetime import date
-
 import typer
 from rich.table import Table
 
-from secaudit.cli.common import load_cfg, load_one_target
+from secaudit.cli.common import fail, load_ctx
 from secaudit.cli.state import AppState
-from secaudit.config.loader import ConfigError, load_target, load_targets
-from secaudit.scope.gates import evaluate_gates
-from secaudit.scope.guard import ScopeGuard
+from secaudit.config.loader import ConfigError
+from secaudit.services import targets as svc
+from secaudit.services.errors import ServiceError
 
 targets_app = typer.Typer(help="List, validate and show targets.", no_args_is_help=True)
 
@@ -18,18 +16,13 @@ targets_app = typer.Typer(help="List, validate and show targets.", no_args_is_he
 def list_cmd(ctx: typer.Context) -> None:
     """List target files and their validity."""
     state: AppState = ctx.obj
-    cfg, _ = load_cfg(state)
-    files = load_targets(cfg)
+    c = load_ctx(state)
+    rows = svc.list_targets(c)
     table = Table("id", "env", "authorized until", "status")
-    for key, f in files.items():
-        try:
-            t, _ = load_target(f)
-            ok = evaluate_gates(t, ScopeGuard(cfg.scope), "passive").ok
-            table.add_row(t.id, t.environment, str(t.authorization.valid_until), "ok" if ok else "BLOCKED")
-        except ConfigError:
-            table.add_row(key, "?", "?", "INVALID")
-    if not files:
-        state.out.info(f"no targets in {cfg.targets_dir}")
+    for r in rows:
+        table.add_row(r.id, r.environment, r.valid_until, r.status)
+    if not rows:
+        state.out.info(f"no targets in {c.cfg.targets_dir}")
     else:
         state.out.console.print(table)
 
@@ -38,42 +31,39 @@ def list_cmd(ctx: typer.Context) -> None:
 def validate_cmd(ctx: typer.Context, app: str | None = typer.Argument(None, help="Target id (default: all).")) -> None:
     """Validate target config + scope + gates. Exit 2 if any target is rejected."""
     state: AppState = ctx.obj
-    cfg, _ = load_cfg(state)
-    guard = ScopeGuard(cfg.scope)
-    names = [app] if app else sorted(load_targets(cfg))
+    c = load_ctx(state)
+    try:
+        if app:
+            svc.load_target_strict(c, app)          # a single named target must load (errors like the CLI always did)
+        rows = svc.validate_targets(c, app)
+    except (ConfigError, ServiceError) as e:
+        raise fail(state, e) from e
     bad = 0
-    for name in names:
-        t, _ = load_one_target(state, cfg, name) if app else _quiet_load(state, cfg, name)
-        if t is None:
+    for r in rows:
+        if r.status == "INVALID":
             bad += 1
-            continue
-        res = evaluate_gates(t, guard, "passive", today=date.today())
-        if res.ok:
-            state.out.result(f"{t.id}: OK")
-            for n in res.notes:
+            state.out.result(f"{r.key}: INVALID\n{r.error}")
+        elif r.status == "ok":
+            state.out.result(f"{r.id}: OK")
+            for n in r.notes:
                 state.out.verbose(f"  {n}")
         else:
             bad += 1
-            state.out.result(f"{t.id}: REJECTED")
-            for r in res.reasons:
-                state.out.result(f"  - {r}")
+            state.out.result(f"{r.id}: REJECTED")
+            for reason in r.reasons:
+                state.out.result(f"  - {reason}")
     raise typer.Exit(2 if bad else 0)
-
-
-def _quiet_load(state: AppState, cfg, name):  # type: ignore[no-untyped-def]
-    f = load_targets(cfg)[name]
-    try:
-        return load_target(f)
-    except ConfigError as e:
-        state.out.result(f"{name}: INVALID\n{e}")
-        return None, None
 
 
 @targets_app.command("show")
 def show_cmd(ctx: typer.Context, app: str) -> None:
     """Show the resolved target (credentials masked)."""
     state: AppState = ctx.obj
-    cfg, _ = load_cfg(state)
-    t, _ = load_one_target(state, cfg, app)
-    dumped = t.model_dump_json(indent=2, exclude_none=True)
-    state.out.result(dumped)  # masking is applied by Output
+    c = load_ctx(state)
+    try:
+        t, _, warns = svc.load_target_strict(c, app)
+    except (ConfigError, ServiceError) as e:
+        raise fail(state, e) from e
+    for w in warns:
+        state.out.warn(w)
+    state.out.result(t.model_dump_json(indent=2, exclude_none=True))  # masking is applied by Output

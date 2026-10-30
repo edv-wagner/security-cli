@@ -74,6 +74,15 @@ class ToolsConfig(_Strict):
     semgrep: SemgrepConfig = SemgrepConfig()
     nuclei: NucleiConfig = NucleiConfig()
     zap: ZapConfig = ZapConfig()
+
+    @field_validator("images")
+    @classmethod
+    def _image_names(cls, v: dict[str, str]) -> dict[str, str]:
+        for k, img in v.items():
+            if not img or img.startswith("-") or any(c.isspace() for c in img):
+                raise ValueError(f"{k}: not a valid image reference (no leading '-', no whitespace)")
+        return v
+
     timeouts_s: dict[str, int] = Field(default_factory=lambda: {
         "semgrep": 1200, "gitleaks": 600, "trivy": 900, "grype": 900,
         "testssl": 600, "nuclei": 1800, "zap_passive": 1800, "zap_active": 7200,
@@ -99,6 +108,21 @@ class TriageConfig(_Strict):
     batch_discount: float = 0.5
 
 
+class WebUiConfig(_Strict):
+    """Settings of `secaudit web`. CLI flags override these. There is no user authentication: access is
+    restricted by bind address, client CIDRs and Host/Origin checks (see PLAN-WEBUI.md §4)."""
+    host: str = "127.0.0.1"
+    port: int = Field(8765, ge=1, le=65535)
+    allow_cidrs: list[str] = ["127.0.0.0/8", "::1/128"]    # clients outside these networks get 403
+    allowed_hosts: list[str] = []                           # extra Host header values (DNS-rebinding protection)
+    max_jobs: int = Field(1, ge=1, le=8)                    # scans/jobs running at the same time
+    read_only: bool = False                                 # block config/target/suppression/override edits
+    expose_raw: bool = False                                # allow downloading raw scanner output (unredacted!) via the UI
+    env_allowlist: list[str] = []                           # if set: targets written via the UI may only reference these ${VARS}
+    confirm_timeout_minutes: int = Field(15, ge=1, le=240)  # unanswered triage-cost question counts as "no"
+    secrets_remote_write: bool = False                      # let clients other than loopback set/delete vault entries
+
+
 class GlobalConfig(_Strict):
     version: Literal[1] = 1
     workspace: Path = Path("./.secaudit")
@@ -110,6 +134,7 @@ class GlobalConfig(_Strict):
     scope: ScopeConfig
     tools: ToolsConfig = ToolsConfig()
     triage: TriageConfig = TriageConfig()
+    webui: WebUiConfig = WebUiConfig()
 
 
 # ---------------------------------------------------------------- target config

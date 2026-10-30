@@ -25,6 +25,7 @@ from secaudit.scanners.registry import dast_scanners, sast_scanners
 from secaudit.scope.guard import ScopeGuard
 from secaudit.scope.proxy import EgressProxy
 from secaudit.store.db import (
+    STALE_GRACE_MINUTES,
     Diff,
     Store,
     ensure_workspace,
@@ -69,6 +70,7 @@ async def _guarded(s: Scanner, ctx: ScanContext) -> ScannerResult:
     if ctx.budget_exhausted():
         return ScannerResult(s.name, "skipped", detail=f"total time budget of {ctx.cfg.max_run_minutes} min exhausted")
     ctx.out.info(f"  running {s.name} …")
+    ctx.out.audit("scanner_start", scanner=s.name, stage=s.stage)
     start = time.monotonic()
     try:
         res = await s.run(ctx)
@@ -98,6 +100,7 @@ async def _run_dast(ctx: ScanContext, cfg: GlobalConfig, t: TargetConfig, out: O
         session = AuthSession("none", True, "no web target")
         if t.web:
             out.info("stage 2: authentication")
+            out.audit("phase", phase="auth")
             session = await authenticate(t.web, tok.url())
             register_secrets(*session.secret_values())
             auth_info = {"method": session.method, "ok": session.ok, "detail": session.detail}
@@ -111,6 +114,7 @@ async def _run_dast(ctx: ScanContext, cfg: GlobalConfig, t: TargetConfig, out: O
                            f"host.docker.internal:{open_.port}", session, tok.port,
                            lambda: tok.stats.allowed + tok.stats.blocked + tok.stats.errors)
         out.info("stage 2: DAST")
+        out.audit("stage_start", stage="dast", scanners=[s.name for s in scanners])
         for s in scanners:                         # sequential: one target, bounded load
             results.append(await _guarded(s, ctx))
     finally:
@@ -143,19 +147,39 @@ async def run_target(cfg: GlobalConfig, t: TargetConfig, profile: str, stages: s
                      tools: dict[str, ToolStatus], config_dir: Path,
                      scanners: list[Scanner] | None = None, dast: list[Scanner] | None = None,
                      require_auth: bool = False, triage: str | None = None, confirm: Callable[[float], bool] | None = None,
-                     triage_client: object | None = None, baseline: str | None = None) -> RunOutcome:
+                     triage_client: object | None = None, baseline: str | None = None,
+                     api_key: str | None = None) -> RunOutcome:
     ws = ensure_workspace(cfg.workspace)
     run_id = new_run_id()
     run_dir = ws / "runs" / t.id / run_id
-    swept = sweep_stale_secrets(ws)
+    store = Store(ws)
+    try:
+        return await _run_target(store, ws, run_id, run_dir, cfg, t, profile, stages, out, tools, config_dir, scanners,
+                                 dast, require_auth, triage, confirm, triage_client, baseline, api_key)
+    except BaseException:
+        # Whatever went wrong (cancel, require-auth failure, OSError, bug): the run must not stay 'running'.
+        if run_id in store.running_run_ids():
+            store.finish_run(run_id, "aborted", set(), {})
+        raise
+    finally:
+        store.close()
+
+
+async def _run_target(store: Store, ws: Path, run_id: str, run_dir: Path, cfg: GlobalConfig, t: TargetConfig,
+                      profile: str, stages: set[str], out: Output, tools: dict[str, ToolStatus], config_dir: Path,
+                      scanners: list[Scanner] | None, dast: list[Scanner] | None, require_auth: bool,
+                      triage: str | None, confirm: Callable[[float], bool] | None, triage_client: object | None,
+                      baseline: str | None, api_key: str | None = None) -> RunOutcome:
+    stale_min = cfg.max_run_minutes + STALE_GRACE_MINUTES
+    # leftovers of killed runs are removed, but never the files of a run that is still in progress (parallel scans)
+    swept = sweep_stale_secrets(ws, store.active_run_ids(stale_min))
     private_mkdir(run_dir, ws)
     if swept:
         out.warn(f"removed {swept} leftover credential file(s) of an earlier aborted run")
     out.attach_audit_log(run_dir / "audit.log.jsonl")
     out.audit("run_start", run_id=run_id, app=t.id, profile=profile, stages=sorted(stages))
 
-    store = Store(ws)
-    store.start_run(run_id, t.id, profile)
+    store.start_run(run_id, t.id, profile, stale_min)
     state = RunnerState()
     ctx = ScanContext(t, cfg, out, run_id, run_dir, state, load_or_create_key(ws), tools, profile=profile,
                       deadline=time.monotonic() + cfg.max_run_minutes * 60)
@@ -167,7 +191,9 @@ async def run_target(cfg: GlobalConfig, t: TargetConfig, profile: str, stages: s
     try:
         if "sast" in stages:
             out.info("stage 1: SAST / dependencies / secrets")
-            results += await asyncio.gather(*(_guarded(s, ctx) for s in (scanners or sast_scanners())))
+            sast = scanners or sast_scanners()
+            out.audit("stage_start", stage="sast", scanners=[s.name for s in sast])
+            results += await asyncio.gather(*(_guarded(s, ctx) for s in sast))
         if "dast" in stages and (t.web or t.tls.endpoints):
             dres, proxy_stats, auth_info = await _run_dast(ctx, cfg, t, out, dast or dast_scanners(), require_auth)
             results += dres
@@ -175,15 +201,11 @@ async def run_target(cfg: GlobalConfig, t: TargetConfig, profile: str, stages: s
         state.kill_all()
         if t.web or t.tls.endpoints:
             await kill_run_containers(run_id, out)
-        store.finish_run(run_id, "aborted", set(), {})
-        raise
-    except RuntimeError:
-        store.finish_run(run_id, "aborted", set(), {})
-        store.close()
         raise
     for r in results:
         findings += r.findings
 
+    out.audit("phase", phase="postprocess")
     findings = merge(findings)
     rules: list[suppress.SuppressionRule] = []
     warnings: list[str] = []
@@ -198,13 +220,14 @@ async def run_target(cfg: GlobalConfig, t: TargetConfig, profile: str, stages: s
     triage_out: TriageOutcome | None = None
     if triage:
         out.info("stage 4: LLM triage" + (" (dry-run, nothing is sent)" if triage == "dry-run" else f" ({cfg.triage.model})"))
+        out.audit("phase", phase="triage", mode=triage)
         try:
             if triage == "batch":
-                triage_out = await submit_batch(findings, t, cfg, out, store, run_dir)
+                triage_out = await submit_batch(findings, t, cfg, out, store, run_dir, api_key=api_key)
             else:
                 triage_out = await run_triage(findings, t, cfg, out, store, confirm=confirm,
                                               dry_run_dir=run_dir / "triage" / "payloads" if triage == "dry-run" else None,
-                                              client=triage_client)  # type: ignore[arg-type]
+                                              client=triage_client, api_key=api_key)  # type: ignore[arg-type]
         except Exception as e:  # noqa: BLE001 - triage must never fail the scan
             triage_out = TriageOutcome(skipped=f"triage failed: {type(e).__name__}: {str(e)[:150]}")
         if triage_out.skipped:
@@ -214,6 +237,7 @@ async def run_target(cfg: GlobalConfig, t: TargetConfig, profile: str, stages: s
     for r in results:
         if r.status == "ok":
             covered |= CATEGORIES_BY_SCANNER.get(r.name, set())
+    out.audit("phase", phase="gate")
     store.record(run_id, t.id, findings)
     diff = store.diff(t.id, run_id, findings, covered, previous=baseline)
     finished = datetime.now(UTC)
@@ -224,10 +248,9 @@ async def run_target(cfg: GlobalConfig, t: TargetConfig, profile: str, stages: s
         "app": t.id, "profile": profile, "stages": sorted(stages),
         "scanners": [{"name": r.name, "status": r.status, "detail": r.detail, "version": r.version,
                       "duration_s": round(r.duration_s, 2)} for r in results],
-        "proxy": proxy_stats, "auth": auth_info,
+        "proxy": proxy_stats, "auth": auth_info, "warnings": warnings,
         "triage": None if triage_out is None else {"triaged": triage_out.triaged, "cached": triage_out.from_cache,
                                                    "fallback": triage_out.fallback, "cost_usd": round(triage_out.cost_usd, 4),
                                                    "skipped": triage_out.skipped, "tokens": triage_out.usage.__dict__}, "counts": {"findings": len(findings)}})
-    store.close()
     out.audit("run_done", run_id=run_id, findings=len(findings), exit_code=outcome.exit_code)
     return outcome

@@ -11,3 +11,11 @@ secaudit.yaml
 lab/certs/*
 !lab/certs/.gitkeep
 .secaudit-eval/
+
+src/secaudit/web/static/
+webui/node_modules/
+webui/dist/
+
+webui/.e2e-rw/
+webui/.e2e-ro/
+webui/test-results/

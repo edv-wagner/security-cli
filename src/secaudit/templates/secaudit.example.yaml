@@ -1,0 +1,45 @@
+version: 1
+workspace: ./.secaudit
+targets_dir: ./targets
+
+report:
+  language: de
+  formats: [md, html, json, sarif]
+
+fail_on: high
+gate_uses: raw
+
+# The ONLY place scope is defined. Target files cannot extend it.
+scope:
+  allow:
+    - host: localhost
+    - host: 127.0.0.1
+    # - host: "*.staging.example.com"
+    #   ports: [443]
+  deny: []
+  dns_check_resolved_ips: true
+  egress_proxy: true
+
+tools:
+  prefer: native
+  # semgrep:
+  #   configs: [p/default, p/php, p/javascript, ./rules/semgrep]   # local rule dirs are relative to this file
+  # Pin docker images by digest once you have chosen versions:
+  # images:
+  #   zap: ghcr.io/zaproxy/zaproxy:stable@sha256:<digest>
+  #   testssl: drwetter/testssl.sh:3.2@sha256:<digest>
+
+triage:
+  model: claude-opus-5-5
+  effort: medium
+  max_cost_usd: 5.0
+
+# Web UI (`secaudit web`). No user login: restrict who can reach it.
+# webui:
+#   host: 127.0.0.1
+#   port: 8765
+#   allow_cidrs: [127.0.0.0/8, ::1/128]      # e.g. add 10.20.0.0/24 when binding to the network
+#   allowed_hosts: []                         # e.g. [secaudit.intern]
+#   max_jobs: 1
+#   read_only: false
+#   secrets_remote_write: false               # true: clients other than loopback may set/delete vault credentials

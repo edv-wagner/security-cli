@@ -15,18 +15,19 @@ Defensiver Security-Orchestrator für **eigene, autorisierte** Anwendungen (PHP/
 
 ## Installation
 
-```fish
-cd ~/Applications/Github/security-cli
+```bash
+cd ~/Github/security-cli
 python3.14 -m venv .venv
-source .venv/bin/activate.fish
+source .venv/bin/activate
 pip install -e '.[dev]'                       # dev = pytest, ruff, mypy, jsonschema
-fish_add_path ~/.local/bin
-ln -sf (pwd)/.venv/bin/secaudit ~/.local/bin/secaudit
+mkdir -p ~/.local/bin && ln -sf "$(pwd)/.venv/bin/secaudit" ~/.local/bin/secaudit
 
-brew install semgrep gitleaks trivy nuclei    # native Scanner
-# Docker Desktop muss laufen: ZAP und testssl.sh laufen als Container (per Digest gepinnt)
+# Scanner (semgrep, trivy, gitleaks, nuclei) + Docker für ZAP/testssl.sh:
+scripts/install-tools-ubuntu.sh               # Ubuntu/Debian; macOS: brew install semgrep gitleaks trivy nuclei
 secaudit doctor
 ```
+
+Das Skript ist idempotent (`--skip semgrep,trivy,gitleaks,nuclei,docker` überspringt Teile), prüft die Release-Checksummen und zieht die per Digest gepinnten ZAP-/testssl-Images. Nach der Aufnahme in die `docker`-Gruppe einmal neu anmelden und das Skript erneut starten. macOS: Docker Desktop muss laufen.
 
 Aktualität prüfen: `secaudit update` vergleicht installierte Versionen (brew-Tools, Docker-Pins, nuclei-Templates) mit den neuesten Releases und ändert nichts. `secaudit update --apply` führt `brew upgrade` und `nuclei -ut` aus; die Docker-Pins (ZAP/testssl) bleiben bewusst manuell, weil sie per Digest fixiert sind. Scans selbst laden nie etwas nach.
 
@@ -172,11 +173,54 @@ secaudit runs prune --raw-older-than 30 [--keep 10] [--dry-run]
 
 `secaudit -q scan app --stages sast --baseline latest --yes --sarif-out secaudit.sarif` scheitert nur an **neuen** Findings ≥ `fail_on` (der erste Lauf ohne Historie zählt alles). Beispiele: `examples/ci/github-actions.yml`, `examples/ci/gitlab-ci.yml`, `examples/ci/secaudit.yaml`. `secaudit scan --all` scannt alle Targets nacheinander.
 
+## Web-UI
+
+`secaudit web` startet eine Browser-Oberfläche für **alles, was das CLI kann** (Scans starten und live verfolgen, Findings analysieren, vergleichen, triagieren, Targets/Scope/Suppressions/Config pflegen, Wartung). Sie nutzt dieselbe Config, denselben Workspace und dieselben Sicherheitskontrollen wie das CLI.
+
+```fish
+pip install -e '.[web]'
+secaudit web                                   # http://127.0.0.1:8765
+secaudit web --host 10.20.0.5 --allow-cidr 10.20.0.0/24 --allowed-host secaudit.intern
+secaudit web --read-only                       # Ansehen, Scannen, Triagieren – aber keine Änderungen an Config/Targets
+```
+
+Es gibt **keine Benutzeranmeldung** (interne Infrastruktur). Stattdessen gilt:
+
+| Kontrolle | Wirkung |
+|---|---|
+| Bind-Adresse | Standard `127.0.0.1`; ein Netzwerk-Bind erzeugt beim Start eine Warnung |
+| `webui.allow_cidrs` | nur diese Client-Netze (Standard: loopback); alle anderen bekommen 403 |
+| Host-Header-Prüfung | schützt vor DNS-Rebinding (`webui.allowed_hosts`) |
+| CSRF | jeder schreibende Request braucht `X-Secaudit-CSRF: 1` + JSON; fremde `Origin` → 403; kein CORS |
+| Browser-Härtung | strenge CSP, `X-Frame-Options`, HTML-Reports nur in Sandbox-iframe |
+| Secrets | Zugangsdaten nur als `${ENV}`-Referenz (Klartext wird abgelehnt). Die Werte stehen in der Server-Umgebung oder im verschlüsselten Vault (siehe unten); der Browser kann sie setzen, aber nie lesen |
+| Nachvollziehbarkeit | jede Änderung → `<workspace>/web-audit.log.jsonl` (Zeit, Client, Diff) + Versionen unter `config-history/` |
+| Aktive Scans | wie im CLI: `allow_active` + Eintippen der Target-ID (im Browser); nie gegen Produktion |
+| Scope-Änderungen | eigener Bestätigungsdialog mit hinzugefügten/entfernten Einträgen |
+
+Die `${VAR}`-Zugangsdaten der Targets und `ANTHROPIC_API_KEY` stehen entweder in der **Umgebung des Server-Prozesses** (systemd `EnvironmentFile`, siehe `examples/systemd/secaudit-web.service`) oder im **Vault**, den die Seite „Zugangsdaten“ befüllt (siehe nächster Abschnitt). Die Umgebung hat immer Vorrang. Der Server läuft als derselbe OS-User wie das CLI (Dateirechte 0600/0700). Jobs laufen im Hintergrund (`webui.max_jobs`, Standard 1; pro Target nie zwei gleichzeitig); ein Neustart markiert unterbrochene Jobs/Runs als `aborted` und räumt Container und Credential-Dateien auf.
+
+### Zugangsdaten im Vault
+
+Die Seite **Zugangsdaten** (und der Dialog „Wert setzen“ im Target-Editor) legt die Werte hinter den `${VAR}`-Referenzen ab, ohne dass man auf dem Server eine Umgebung pflegen muss.
+
+- **Speicherung:** `<workspace>/secrets.enc` (AES-256-GCM, 0600). Der Master-Key liegt getrennt in `~/.config/secaudit/master.key` (0600, wird beim ersten Speichern angelegt; Pfad per `SECAUDIT_MASTER_KEY_FILE`, z. B. für systemd). Eine Kopie des Workspace (Backup, Support-Bundle, versehentliches `git add`) enthält damit keine nutzbaren Zugangsdaten. **Nicht geschützt** ist man vor Code, der unter demselben Benutzer läuft: er kann Schlüssel und Datei lesen, so wie er vorher die Umgebung lesen konnte.
+- **Write-only:** Kein Endpunkt liefert einen Wert zurück, auch nicht im Fehlerfall. Das Audit-Log (`web-audit.log.jsonl`) enthält Aktion, Name und Client, nie den Wert.
+- **Rangfolge:** Die Prozess-Umgebung gewinnt vor dem Vault (die Oberfläche zeigt „überschreibt Vault“). CLI und Web-UI lesen denselben Vault.
+- **Gesperrte Namen:** Host- und Cloud-Variablen (`AWS_*`, `GITHUB_*`, `PATH`, `SECAUDIT_*` …) lassen sich nicht speichern und werden nie aus dem Vault in ein `${VAR}` expandiert. `ANTHROPIC_API_KEY` ist die einzige Ausnahme: Er wird ausschließlich von der Triage gelesen, nie über ein Target. `webui.env_allowlist` gilt auch hier.
+- **Wer schreiben darf:** nur Clients auf dem Server-Rechner (Loopback). `webui.secrets_remote_write: true` erlaubt auch Clients aus `allow_cidrs`; `--read-only` sperrt das Schreiben ganz. Die Einstellung ist über die Oberfläche nicht änderbar.
+- **Fehlerfälle:** Fehlt der Master-Key neben einer vorhandenen `secrets.enc`, bricht secaudit ab, statt einen neuen Schlüssel anzulegen und die Daten zu verwaisen. Ist die Key-Datei für Gruppe/Andere lesbar, wird sie abgelehnt (`chmod 600`). `secaudit doctor` und die Seite „Zugangsdaten“ zeigen beides an.
+
+Das gebaute Frontend liegt im Paket (`src/secaudit/web/static`), zur Laufzeit wird **kein Node** gebraucht. Bauen (einmalig, Node ≥ 22): `scripts/build-webui.sh`. Entwickeln: `cd webui && pnpm dev` (proxy auf `127.0.0.1:8765`).
+
+Abweichungen zum CLI: `--yes` gibt es nicht (ersetzt durch Bestätigungen in der Oberfläche); `--sarif-out PATH` heißt „SARIF exportieren“ und legt die Datei unter `<workspace>/exports/` ab; `-q/-v/-vv` sind der Detailgrad-Filter der Live-Konsole. Die Paritäts-Tabelle CLI ↔ API steht in `tests/web/test_parity.py`.
+
 ## Lab, Tests, Selbst-Scan
 
 ```fish
 ./lab/up.sh                              # kleine absichtlich schwache PHP-App auf 127.0.0.1:8088 (http) / :8443 (https)
-pytest -m "not integration"              # schnelle Tests (kein Netz, kein Docker)
+pytest -m "not integration"              # schnelle Tests (kein Netz, kein Docker), inkl. Web-API
+(cd webui && pnpm test && pnpm e2e)      # Frontend: Vitest + Playwright (echter Browser, Fake-Scanner)
 pytest -m integration                    # echte Tools/Docker/Lab (mehrere Minuten)
 ruff check . ; mypy src                  # Lint, Typen (strict)
 cd examples/self-scan && secaudit scan secaudit --stages sast     # secaudit scannt sich selbst (Pfad im Target anpassen)
